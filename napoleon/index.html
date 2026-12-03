@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ナポレオン自叙伝 見本</title>
+<script>document.documentElement.lang="ja";document.body.classList.add("is-loading");</script>
+  <meta name="description" content="Blenderで再現した遺物と名画、星屑の3Dグラフィックで偉人の生涯をたどる自叙伝サイト。">
+  <meta name="theme-color" content="#1b2129">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=UnifrakturMaguntia&family=Zen+Old+Mincho:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}.lenis.lenis-smooth iframe{pointer-events:none}</style>
+  <style>
+/* =========================================================
+   LIBER VITAE — 油彩の空 × 羊皮紙の写本
+   ========================================================= */
+:root {
+  --night: #12171d;             /* 空の最暗部（canvas 読込前の地色） */
+  --parch: #e9dcc1;             /* 羊皮紙 */
+  --parch-2: #dccaa5;
+  --parch-hi: #f4ead6;
+  --sepia: #2a1a10;             /* 鉄胆インク */
+  --sepia-2: #4a3522;
+  --sepia-3: #6b5540;
+  --vermilion: #a8301f;         /* 朱（マントの赤） */
+  --vermilion-hi: #c8452f;
+  --navy: #22304d;              /* 軍服の紺 */
+  --ochre: #b8904f;             /* くすんだ黄土（金の代わり） */
+  --on-sky: #efe5d2;            /* 空の上に置く文字 */
+  --on-sky-muted: rgba(239, 229, 210, 0.68);
+  --line: rgba(239, 229, 210, 0.28);
+
+  --f-cap: "Cinzel", "Trajan Pro", "Times New Roman", serif;
+  --f-text: "EB Garamond", "Times New Roman", serif;
+  --f-black: "UnifrakturMaguntia", "Old English Text MT", serif;
+  --f-ja: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --f-num: "Playfair Display", "Georgia", serif;   /* 数字専用：高さのそろった読みやすい字形 */
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --gutter: clamp(16px, 4vw, 64px);
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--night); color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--on-sky);
+  font-family: var(--f-ja);
+  font-feature-settings: "palt";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body.is-loading { overflow: hidden; }
+a { color: inherit; }
+::selection { background: var(--vermilion); color: var(--parch-hi); }
+:focus-visible { outline: 1px solid var(--parch-hi); outline-offset: 4px; }
+
+/* 数字は専用書体で（高さのそろった字形・少し大きく・濃く） */
+.num {
+  font-family: var(--f-num); font-weight: 600;
+  font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum" 1, "pnum" 1;
+  font-size: 1.1em; letter-spacing: 0.01em; line-height: 1;
+}
+.chapter__lead .num, .chapter__body .num, .chapter__items .num, .chapter__quote .num { color: var(--sepia); }
+.chapter__facts dd .num { font-size: 1.15em; font-weight: 700; color: inherit; }
+.chapter__credit .num, .hero__credit .num { font-style: normal; font-weight: 400; font-size: 1em; }
+
+/* ---------- 背景レイヤー（奥から: 油彩の空 → 巨大な年号 → 星屑・絵・遺物 → 周縁 → 頁） ---------- */
+#sky, #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#sky { z-index: 0; }
+#gl { z-index: 2; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.vignette {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 42%, transparent 45%, rgba(28, 16, 8, 0.45) 78%, rgba(14, 8, 4, 0.85) 100%);
+}
+.grain {
+  position: fixed; inset: -50%; z-index: 4; pointer-events: none;
+  opacity: 0.09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(0, 0); }
+}
+
+/* ---------- 封蝋ローダー ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-content: center; justify-items: center; gap: 26px;
+  background: radial-gradient(80% 70% at 50% 45%, #2a2621, #12100d);
+  transition: opacity 1.2s var(--ease), visibility 1.2s;
+}
+.seal {
+  width: 104px; height: 104px; border-radius: 50%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 190, 170, 0.45), transparent 40%),
+    radial-gradient(circle at 50% 50%, #b23a28 0 52%, #8e2618 53% 60%, #a3301f 61% 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 -6px 12px rgba(60, 8, 4, 0.55), inset 0 4px 8px rgba(255, 160, 140, 0.25);
+  clip-path: polygon(50% 0, 61% 3%, 72% 1%, 80% 9%, 91% 12%, 95% 24%, 100% 35%, 97% 48%, 100% 60%, 94% 71%, 91% 84%, 79% 89%, 70% 99%, 58% 96%, 47% 100%, 36% 96%, 25% 98%, 17% 89%, 7% 82%, 5% 70%, 0 58%, 3% 46%, 0 33%, 8% 23%, 11% 11%, 23% 7%, 33% 0, 43% 3%);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.seal span {
+  font-family: var(--f-cap); font-weight: 700; font-size: 46px; line-height: 1; color: #7a1d10;
+  text-shadow: 0 1px 0 rgba(255, 170, 150, 0.45), 0 -1px 0 rgba(40, 0, 0, 0.6);
+}
+.loader__bar { width: 180px; height: 1px; background: var(--line); overflow: hidden; }
+.loader__bar span { display: block; height: 100%; width: 0; background: var(--parch); transition: width 0.3s; }
+.loader__label { font-size: 12px; letter-spacing: 0.3em; color: var(--on-sky-muted); }
+.loader__label b { font-family: var(--f-num); color: var(--parch-hi); font-weight: 600; }
+body:not(.is-loading) .loader { opacity: 0; visibility: hidden; }
+@keyframes breathe { 50% { transform: scale(0.96) rotate(-2deg); filter: brightness(0.92); } }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px var(--gutter);
+  font-family: var(--f-cap); font-size: 12px; letter-spacing: 0.32em;
+  pointer-events: none; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.hud > * { pointer-events: auto; }
+.hud__brand { text-decoration: none; color: var(--on-sky); font-weight: 600; }
+.hud__brand span { margin-left: 14px; color: var(--on-sky-muted); letter-spacing: 0.4em; font-family: var(--f-ja); font-weight: 400; }
+.hud__chapter { display: flex; align-items: baseline; gap: 14px; color: var(--on-sky-muted); }
+.hud__place { font-family: var(--f-num); font-size: 14px; letter-spacing: 0.06em; color: var(--on-sky); font-feature-settings: "lnum" 1; }
+.hud__num { font-family: var(--f-cap); font-size: 18px; font-weight: 700; letter-spacing: 0.08em; color: var(--on-sky); }
+
+/* ---------- タイムライン ---------- */
+.timeline { position: fixed; right: var(--gutter); top: 50%; z-index: 20; transform: translateY(-50%); }
+.timeline__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; justify-items: end; }
+.timeline__list button {
+  all: unset; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--f-cap); font-size: 12px; letter-spacing: 0.18em;
+  color: rgba(239, 229, 210, 0.6); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.6);
+  transition: color 0.5s var(--ease);
+}
+.timeline__list button small { font-family: var(--f-num); font-size: 13px; letter-spacing: 0.02em; opacity: 0.85; transform: none; font-feature-settings: "lnum" 1; transition: opacity 0.4s, transform 0.4s var(--ease); }
+.timeline__list button:hover small, .timeline__list button[aria-current="step"] small { opacity: 1; }
+.timeline__list .tl-num { display: inline-block; min-width: 2.6em; text-align: right; }
+.timeline__list button::after {
+  content: ""; width: 14px; height: 1px; background: currentColor;
+  transition: width 0.6s var(--ease), background 0.6s;
+}
+.timeline__list button:hover { color: var(--on-sky); }
+.timeline__list button[aria-current="step"] { color: var(--parch-hi); }
+.timeline__list button[aria-current="step"]::after { width: 40px; height: 2px; background: var(--vermilion-hi); }
+.timeline__list button:focus-visible { outline: 1px solid var(--parch-hi); outline-offset: 4px; }
+
+/* ---------- 共通 ---------- */
+.scene { position: relative; z-index: 5; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: currentColor; }
+.ornament::before, .ornament::after { content: ""; flex: 0 1 60px; height: 1px; background: currentColor; opacity: 0.6; }
+
+/* ---------- 遺物の背後の巨大な年号（空と遺物のあいだ） ---------- */
+.relic-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.rl {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center; text-align: center;
+  padding-bottom: 4vh;
+  visibility: hidden;
+}
+.rl.is-on { visibility: visible; }
+.rl__year, .rl__word {
+  display: block; line-height: 0.82;
+  background: linear-gradient(178deg, #f3e8cf 0%, #e3d2ac 46%, #b79e72 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;   /* 文字の塗りは不透明（グラデーション） */
+  filter: drop-shadow(0 2px 0 rgba(40, 26, 14, 0.55)) drop-shadow(0 34px 60px rgba(0, 0, 0, 0.45));
+  transform: translateY(calc((0.5 - var(--p, 0)) * 7vh)) scale(calc(1.04 - var(--p, 0) * 0.05));
+}
+.rl__year {
+  font-family: var(--f-num); font-weight: 700; font-feature-settings: "lnum" 1;
+  font-size: min(37vw, 66vh); letter-spacing: -0.035em;
+}
+.rl__year, .rl__cap, .rl__anno {
+  clip-path: inset(0 0 100% 0); translate: 0 6vh;
+  transition: clip-path 1.5s var(--ease), translate 1.6s var(--ease), opacity 0.8s;
+}
+.rl.is-on .rl__year, .rl.is-on .rl__cap, .rl.is-on .rl__anno { clip-path: inset(-20% -10% -20% -10%); translate: 0 0; }
+.rl.is-on .rl__cap { transition-delay: 0.25s; }
+.rl.is-on .rl__anno { transition-delay: 0.4s; }
+.rl.is-past .rl__year, .rl.is-past .rl__cap, .rl.is-past .rl__anno { opacity: 0; translate: 0 -5vh; clip-path: inset(-20% -10% -20% -10%); transition: opacity 0.7s, translate 1s var(--ease); }
+.rl.is-past { visibility: visible; transition: visibility 0s 1s; }
+.rl__cap {
+  margin-bottom: 2.2vh; font-family: var(--f-cap); font-size: 13px; font-weight: 600; letter-spacing: 0.6em; padding-left: 0.6em;
+  color: var(--on-sky-muted); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.rl__anno {
+  margin-top: 2.6vh; font-family: var(--f-text); font-style: italic; font-size: 15px; letter-spacing: 0.32em; padding-left: 0.32em;
+  color: var(--on-sky-muted); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+/* 序章: 遺物（二角帽）の背後に名前 */
+.rl--hero { padding-bottom: 6vh; }
+.rl__word {
+  font-family: var(--f-cap); font-weight: 400; font-size: min(15.5vw, 30vh); letter-spacing: 0.03em; padding-left: 0.03em;
+  overflow: hidden; padding-top: 0.12em; margin-top: -0.12em;
+}
+.rl__word .ch { display: inline-block; transform: translateY(105%); transition: transform 1.7s var(--ease); transition-delay: calc(var(--i) * 75ms + 250ms); }
+.is-ready .rl__word .ch { transform: none; }
+.rl__sub {
+  margin-top: 3.4vh; font-family: var(--f-cap); font-weight: 600; font-size: clamp(14px, 1.5vw, 24px); letter-spacing: 0.9em; padding-left: 0.9em;
+  color: var(--ochre); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 2px 14px rgba(0, 0, 0, 0.5);
+  opacity: 0; transition: opacity 1.6s var(--ease) 1.4s;
+}
+.is-ready .rl__sub { opacity: 1; }
+.rl--hero.is-past .rl__word, .rl--hero.is-past .rl__sub { opacity: 0; transition: opacity 0.8s; }
+
+/* ---------- 遺物の場面（中央で回る3DCG。左下に名札、右下に回転計） ---------- */
+.relic { height: 210vh; }
+.relic__info {
+  position: absolute; left: calc(var(--gutter) + 1vw); bottom: 7vh; width: min(380px, 30vw);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+.relic__eyebrow { margin: 0; font-family: var(--f-cap); font-size: 11px; font-weight: 600; letter-spacing: 0.32em; color: var(--vermilion-hi); }
+.relic__eyebrow em { font-style: normal; font-weight: 400; color: var(--on-sky-muted); }
+.relic__name {
+  margin: 12px 0 0; font-family: var(--f-cap); font-weight: 600; font-size: clamp(24px, 2.5vw, 40px); line-height: 1.1; letter-spacing: 0.05em;
+  color: var(--parch-hi);
+}
+.relic__ja { margin: 10px 0 0; font-size: 14px; letter-spacing: 0.42em; color: var(--ochre); }
+.relic__note {
+  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 13px; line-height: 2.05; color: var(--on-sky); opacity: 0.9;
+}
+.relic__note .num { color: var(--parch-hi); }
+.relic__meter {
+  position: absolute; right: calc(var(--gutter) + 118px); bottom: 7vh;
+  display: grid; justify-items: end; gap: 10px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  opacity: 0; transition: opacity 1s var(--ease) 0.5s;
+}
+.relic.is-active .relic__meter { opacity: 1; }
+.relic__deg { font-family: var(--f-num); font-size: 15px; color: var(--on-sky-muted); }
+.relic__deg b { font-weight: 600; font-size: 40px; line-height: 1; color: var(--parch-hi); font-feature-settings: "lnum" 1, "tnum" 1; }
+.relic__bar { position: relative; width: 150px; height: 1px; background: var(--line); }
+.relic__bar i { position: absolute; inset: 0; background: var(--vermilion-hi); transform-origin: left; transform: scaleX(var(--rot, 0)); }
+.relic__bar::before, .relic__bar::after { content: ""; position: absolute; top: -3px; width: 1px; height: 7px; background: var(--on-sky-muted); }
+.relic__bar::before { left: 0; } .relic__bar::after { right: 0; }
+.relic__src { font-family: var(--f-cap); font-size: 9.5px; letter-spacing: 0.32em; color: var(--on-sky-muted); }
+.relic.is-leaving .relic__info { opacity: 0; transition: opacity 0.6s; }
+
+/* ---------- HERO（中央に二角帽、背後に名前、左下に人物、右下に遺物の名札） ---------- */
+.hero { height: 230vh; }
+.hero__meta {
+  position: absolute; left: calc(var(--gutter) + 1vw); bottom: 7vh; width: min(360px, 30vw);
+  display: grid; gap: 10px; justify-items: start;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  opacity: calc(1 - var(--p, 0) * 2.2);
+}
+.hero__kicker { margin: 0; font-family: var(--f-text); font-style: italic; font-size: 14px; letter-spacing: 0.3em; color: var(--on-sky-muted); }
+.hero__ja { margin: 6px 0 0; font-size: clamp(16px, 1.4vw, 20px); letter-spacing: 0.4em; color: var(--parch-hi); font-weight: 700; }
+.hero__life { margin: 0; font-family: var(--f-num); font-size: 20px; font-weight: 600; letter-spacing: 0.08em; color: var(--ochre); font-feature-settings: "lnum" 1; }
+.hero__life .num { font-size: 1em; }
+.hero__tag { max-width: 24em; margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 2.05; color: var(--on-sky); opacity: 0.88; }
+.hero .relic__info { left: auto; right: calc(var(--gutter) + 118px); text-align: right; width: min(330px, 26vw); }
+.hero .relic__meter, .hero .relic__note { display: none; }
+.hero .relic__name { font-size: clamp(20px, 1.9vw, 30px); }
+.hero__meta > * { opacity: 0; translate: 0 16px; transition: opacity 1.4s var(--ease), translate 1.4s var(--ease); }
+.is-ready .hero__meta > * { opacity: 1; translate: 0 0; }
+.is-ready .hero__meta > *:nth-child(1) { transition-delay: 2.6s; }
+.is-ready .hero__meta > *:nth-child(2) { transition-delay: 2.75s; }
+.is-ready .hero__meta > *:nth-child(3) { transition-delay: 2.9s; }
+.is-ready .hero__meta > *:nth-child(4) { transition-delay: 3.05s; }
+.hero .reveal { transition-delay: calc(var(--i, 0) * 120ms + 3.4s); }
+.hero.is-active .reveal { transition-delay: calc(var(--i, 0) * 120ms + 3.4s); }
+.hero__hint {
+  position: absolute; left: 50%; bottom: 3vh; translate: -50% 0;
+  margin: 0; font-size: 11px; letter-spacing: 0.5em; padding-left: 0.5em; color: var(--on-sky-muted);
+  display: grid; justify-items: center; gap: 10px;
+  opacity: calc(1 - var(--p, 0) * 4);
+}
+.hero__hint::after {
+  content: ""; width: 1px; height: 46px;
+  background: linear-gradient(var(--parch), transparent);
+  animation: drip 2.2s var(--ease) infinite; transform-origin: top;
+}
+body:not(.is-ready) .hero__hint { opacity: 0; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- CHAPTER ---------- */
+.chapter { height: 230vh; }
+.chapter .stage { display: grid; align-items: center; }
+
+/* 絵の下の「年号＋作品名」（美術館の作品ラベルのように） */
+.chapter__caption {
+  position: absolute; bottom: 3.2vh; width: 40vw;
+  display: flex; align-items: baseline; justify-content: center; gap: 18px;
+  pointer-events: none;
+}
+.chapter--left .chapter__caption { left: 49.5vw; }    /* 絵の中心（画面の約69.5%）にそろえる */
+.chapter--right .chapter__caption { left: 6.5vw; }    /* 絵の中心（画面の約26.5%）にそろえる */
+.chapter__year {
+  margin: 0; flex: none;
+  font-family: var(--f-num); font-weight: 700; font-feature-settings: "lnum" 1;
+  font-size: clamp(44px, 5.2vw, 86px); line-height: 1; letter-spacing: 0.01em;
+  color: var(--parch-hi);
+  text-shadow: 0 2px 0 rgba(30, 20, 12, 0.6), 0 6px 24px rgba(0, 0, 0, 0.65);
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 1s var(--ease), transform 1.2s var(--ease);
+}
+.chapter.is-active .chapter__year { opacity: 1; transform: none; transition-delay: 0.35s; }
+
+/* 羊皮紙の写本ページ */
+.chapter__text {
+  position: relative; isolation: isolate;
+  width: min(460px, 40vw);
+  margin-left: calc(var(--gutter) + 1vw);
+  padding: 50px 38px 28px;
+  color: var(--sepia);
+  transform: rotate(-0.6deg);
+}
+.chapter--right .chapter__text { margin-left: auto; margin-right: calc(var(--gutter) + 130px); transform: rotate(0.5deg); }
+.page-bg {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(110, 70, 30, 0.38) 100%),
+    var(--paper-noise),
+    linear-gradient(170deg, var(--parch-hi), var(--parch) 45%, var(--parch-2));
+  filter: url(#deckle) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.5));
+}
+.page-bg::after {
+  content: ""; position: absolute; inset: 14px;
+  border: 1px solid rgba(90, 55, 25, 0.45);
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(168, 48, 31, 0.35);
+}
+
+/* 朱の飾り頭文字（章番号） */
+.chapter__initial {
+  position: absolute; top: -26px; left: 34px;
+  width: 64px; height: 64px; display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 200, 170, 0.35), transparent 50%),
+    var(--vermilion);
+  border: 2px solid var(--ochre);
+  box-shadow: 0 0 0 3px var(--parch), 0 0 0 4px rgba(90, 55, 25, 0.5), 0 8px 18px rgba(0, 0, 0, 0.35);
+  font-family: var(--f-cap); font-weight: 700; font-size: 24px; line-height: 1; letter-spacing: 0.02em; color: var(--parch-hi);
+  text-shadow: 0 1px 0 rgba(60, 10, 4, 0.6);
+}
+.chapter--right .chapter__initial { left: auto; right: 34px; }
+
+.chapter__eyebrow {
+  margin: 0; font-family: var(--f-cap); font-size: 11px; font-weight: 600; letter-spacing: 0.3em; color: var(--vermilion);
+}
+.chapter__eyebrow em { font-style: normal; color: var(--sepia-3); font-weight: 400; }
+.chapter__title {
+  margin: 12px 0 14px;
+  font-size: clamp(24px, 2.4vw, 36px); font-weight: 900; line-height: 1.3; letter-spacing: 0.06em; color: var(--sepia);
+}
+.chapter__lead { margin: 0 0 12px; font-size: 14px; line-height: 1.9; color: var(--sepia-2); }
+.chapter__body { margin: 0; font-size: 13px; line-height: 1.9; color: #594431; }
+.chapter__orn { margin: 14px 0 4px; color: var(--vermilion); font-size: 15px; }
+.chapter__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0; }
+.chapter__facts div { padding: 8px 0 0; text-align: center; }
+.chapter__facts div + div { border-left: 1px solid rgba(90, 55, 25, 0.3); }
+.chapter__facts dt { font-size: 11px; letter-spacing: 0.3em; color: var(--sepia-3); }
+.chapter__facts dd { margin: 4px 0 0; font-size: 19px; font-weight: 700; color: var(--vermilion); letter-spacing: 0.04em; }
+
+/* 年号（自叙伝の見出し） */
+.chapter__date {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  margin: 10px 0 0; padding-bottom: 8px; border-bottom: 1px solid rgba(90, 55, 25, 0.28);
+}
+.chapter__yr { font-family: var(--f-num); font-weight: 700; font-size: clamp(38px, 3.6vw, 54px); line-height: 1; letter-spacing: 0.01em; color: var(--sepia); font-feature-settings: "lnum" 1; }
+.chapter__yr-to { font-family: var(--f-num); font-weight: 600; font-size: clamp(20px, 1.8vw, 26px); letter-spacing: 0.01em; color: var(--sepia-2); font-feature-settings: "lnum" 1; }
+.chapter__age {
+  padding: 2px 10px; border: 1px solid var(--vermilion); color: var(--vermilion);
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.6;
+}
+.chapter__age .num { font-size: 1.15em; }
+.chapter__anno { flex-basis: 100%; font-family: var(--f-text); font-style: italic; font-size: 12px; letter-spacing: 0.18em; color: var(--sepia-3); }
+
+/* 語録・箇条書き・作品名 */
+.chapter__quote {
+  margin: 16px 0 0; padding: 10px 0 0 16px; border-left: 2px solid var(--vermilion);
+  font-size: 13.5px; line-height: 1.9; color: var(--sepia-2); font-weight: 700;
+}
+.chapter__quote cite { display: block; margin-top: 2px; font-family: var(--f-text); font-style: italic; font-weight: 400; font-size: 12px; color: var(--sepia-3); }
+.chapter__items { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
+.chapter__items li { position: relative; padding-left: 18px; font-size: 13px; line-height: 1.75; color: var(--sepia-3); }
+.chapter__items li::before { content: "❧"; position: absolute; left: 0; top: 0; color: var(--vermilion); font-size: 12px; }
+.chapter__items b { color: var(--sepia); font-weight: 700; }
+.chapter__credit {
+  margin: 0; max-width: 20vw;
+  font-family: var(--f-text); font-style: italic; font-size: 12.5px; line-height: 1.5; letter-spacing: 0.03em; color: var(--on-sky);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  opacity: 0; transition: opacity 1s var(--ease);
+}
+.chapter.is-active .chapter__credit { opacity: 0.9; transition-delay: 0.6s; }
+.finale__sources { max-width: 44em; margin: 16px 0 0; font-size: 10.5px; line-height: 1.8; color: var(--sepia-3); }
+.finale__sources a { color: var(--vermilion); }
+
+/* 出現（.is-active で順番に） */
+.chapter .chapter__text { opacity: 0; translate: 0 40px; filter: blur(4px); transition: opacity 1.1s var(--ease), translate 1.3s var(--ease), filter 1.1s var(--ease); }
+.chapter.is-active .chapter__text { opacity: 1; translate: 0 0; filter: none; }
+.chapter.is-leaving .chapter__text { opacity: 0; translate: 0 -30px; filter: blur(4px); }
+.reveal { opacity: 0; transform: translateY(18px);
+  transition: opacity 1s var(--ease), transform 1.2s var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms + 150ms); }
+.is-active .reveal { opacity: 1; transform: none; }
+.is-leaving .reveal { opacity: 0; transition-delay: 0ms; }
+
+/* ---------- FINALE: 語録（一番の見せ場） ----------
+   星屑が原文「IMPOSSIBLE / N'EST PAS FRANÇAIS」に集まり（canvas）、
+   その下に和訳が一字ずつ浮かび、朱の線が引かれ、署名がペンで書かれる */
+.finale { height: 280vh; }
+.finale .stage { display: grid; place-items: end center; text-align: center; padding: 0 var(--gutter) 8vh; }
+.finale__maxim {
+  display: grid; justify-items: center;
+  transform: translateY(calc((0.5 - var(--p, 0)) * 3vh)) scale(calc(1.03 - var(--p, 0) * 0.03));
+  transition: opacity 0.9s var(--ease);
+}
+.finale.is-leaving .finale__maxim { opacity: 0; }
+.finale__kicker {
+  margin: 0 0 20px; display: flex; align-items: center; gap: 18px;
+  font-family: var(--f-cap); font-size: 12px; font-weight: 600; letter-spacing: 0.5em; color: var(--on-sky-muted);
+  opacity: 0; transition: opacity 1.2s var(--ease) 0.2s;
+}
+.finale__kicker::before, .finale__kicker::after { content: ""; width: 44px; height: 1px; background: currentColor; opacity: 0.6; }
+.finale.is-active .finale__kicker { opacity: 1; }
+.finale__quote {
+  margin: 0; font-family: var(--f-ja); font-weight: 900;
+  font-size: clamp(34px, 5vw, 86px); line-height: 1.34; letter-spacing: 0.14em; padding-left: 0.14em;
+  color: var(--parch-hi);
+  text-shadow: 0 2px 0 rgba(20, 12, 6, 0.55), 0 16px 50px rgba(0, 0, 0, 0.75);
+}
+.finale__quote .ql { display: block; white-space: nowrap; }
+.finale__quote .qc {
+  display: inline-block; opacity: 0; transform: translateY(0.4em) scale(1.12); filter: blur(14px);
+  transition: opacity 1.1s var(--ease), transform 1.6s var(--ease), filter 1.2s var(--ease);
+  transition-delay: calc(var(--i) * 80ms + 400ms);
+}
+.finale.is-active .finale__quote .qc { opacity: 1; transform: none; filter: none; }
+.finale__rule {
+  display: block; width: min(560px, 72vw); height: 2px; margin: 28px 0 16px;
+  background: linear-gradient(90deg, transparent, var(--vermilion-hi) 18%, var(--vermilion-hi) 82%, transparent);
+  transform: scaleX(0); transition: transform 1.6s var(--ease) 1.9s;
+}
+.finale.is-active .finale__rule { transform: scaleX(1); }
+.finale__fr {
+  margin: 0; font-family: var(--f-text); font-style: italic;
+  font-size: clamp(16px, 1.5vw, 22px); letter-spacing: 0.08em; color: var(--on-sky);
+  opacity: 0; transition: opacity 1.4s var(--ease) 2.3s;
+}
+.finale.is-active .finale__fr { opacity: 0.88; }
+.finale__sign { width: clamp(150px, 15vw, 230px); margin-top: 16px; color: var(--parch-hi); filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6)); }
+.finale__sign svg { display: block; width: 100%; height: auto; overflow: visible; }
+.finale__sign path {
+  fill: currentColor; fill-opacity: 0; stroke: currentColor; stroke-width: 0.7;
+  stroke-dasharray: var(--len, 2000); stroke-dashoffset: var(--len, 2000);
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.25, 1) 2.7s, fill-opacity 1.2s ease 4.9s;
+}
+.finale.is-active .finale__sign path { stroke-dashoffset: 0; fill-opacity: 1; }
+
+/* ---------- 奥付（出典・ほかの人物） ---------- */
+.colophon { height: 200vh; }
+.colophon .stage { display: grid; place-items: center; text-align: center; padding: 0 var(--gutter); }
+.finale__inner {
+  position: relative; isolation: isolate;
+  width: min(640px, 100%); padding: 48px 44px 40px;
+  display: grid; justify-items: center; color: var(--sepia);
+}
+.finale__fin { margin: 0; font-family: var(--f-black); font-size: 34px; color: var(--vermilion); }
+.finale__cite { max-width: 34em; margin: 0; font-size: 12px; line-height: 2; color: var(--sepia-3); }
+.finale__orn { width: min(320px, 80%); margin: 16px 0 0; color: var(--vermilion); }
+.finale__epilogue { margin: 12px 0 0; font-size: 13px; line-height: 1.9; letter-spacing: 0.1em; color: var(--sepia-2); }
+.finale__more { margin-top: 20px; display: grid; gap: 12px; justify-items: center; }
+.finale__more p { margin: 0; font-family: var(--f-cap); font-size: 11px; letter-spacing: 0.4em; color: var(--sepia-3); }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.people a {
+  display: inline-flex; gap: 12px; align-items: baseline;
+  padding: 10px 20px; border: 1px solid rgba(90, 55, 25, 0.45);
+  text-decoration: none; font-size: 13px; letter-spacing: 0.1em; color: var(--sepia);
+  transition: border-color 0.4s, background 0.4s;
+}
+.people a span { font-family: var(--f-cap); color: var(--vermilion); font-size: 12px; }
+.people a:hover { border-color: var(--vermilion); background: rgba(168, 48, 31, 0.08); }
+.people a[aria-current="page"] { border-color: var(--vermilion); }
+.finale__top {
+  all: unset; margin-top: 12px; cursor: pointer;
+  font-family: var(--f-cap); font-size: 11px; letter-spacing: 0.4em; color: var(--sepia-3);
+}
+.finale__top:hover { color: var(--vermilion); }
+.finale__top:focus-visible { outline: 1px solid var(--vermilion); outline-offset: 4px; }
+.finale__seal { position: absolute; bottom: -34px; right: 46px; width: 76px; height: 76px; }
+.finale__seal span { font-size: 32px; }
+
+/* ---------- カーソル ---------- */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+  width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 1px solid var(--parch); border-radius: 50%;
+  opacity: 0; transition: opacity 0.4s, width 0.4s var(--ease), height 0.4s var(--ease), margin 0.4s var(--ease), border-color 0.4s;
+}
+.cursor.is-on { opacity: 0.85; }
+.cursor.is-hover { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-color: var(--vermilion-hi); }
+@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+
+.noscript { position: fixed; inset: auto 0 40px; text-align: center; z-index: 99; color: var(--on-sky-muted); }
+
+/* ---------- レスポンシブ ---------- */
+@media (max-width: 820px) {
+  .hud { padding: 16px; }
+  .hud__brand span, .hud__place { display: none; }
+  .timeline { right: 8px; }
+  .timeline__list { gap: 10px; }
+  .timeline__list button { font-size: 0; gap: 0; }
+  .timeline__list button small { display: none; }
+  .timeline__list button::after { width: 8px; }
+  .timeline__list button[aria-current="step"]::after { width: 22px; }
+
+  /* スマホ: 絵は背景に固定し、頁は下から流れてくる（全文をスクロールで読める） */
+  .chapter { height: auto; }
+  .chapter .stage { position: relative; height: auto; overflow: visible; display: block; padding: 64vh 0 34vh; }
+  .chapter__text, .chapter--right .chapter__text {
+    width: auto; margin: 0 14px; padding: 46px 24px 24px; transform: none;
+  }
+  .finale { height: 240vh; }
+  .finale .stage { padding: 0 12px 10vh; }
+  .finale__quote { font-size: 7.2vw; letter-spacing: 0.06em; padding-left: 0.06em; }
+  .finale__kicker { letter-spacing: 0.3em; font-size: 11px; }
+  .finale__kicker::before, .finale__kicker::after { width: 24px; }
+  .colophon { height: auto; }
+  .colophon .stage { position: relative; height: auto; overflow: visible; padding: 30vh 14px 30vh; }
+  .chapter__initial, .chapter--right .chapter__initial { width: 52px; height: 52px; top: -22px; left: 22px; right: auto; font-size: 19px; }
+  .chapter__caption, .chapter--left .chapter__caption, .chapter--right .chapter__caption {
+    top: 51vh; bottom: auto; left: 16px; right: 16px; width: auto; gap: 12px;
+  }
+  .chapter__year { font-size: 40px; }
+  .chapter__title { margin: 10px 0 12px; }
+  .chapter__lead { font-size: 14px; line-height: 1.9; }
+  .chapter__body { font-size: 12.5px; line-height: 1.95; }
+  .chapter__orn { margin: 14px 0 4px; }
+  .chapter__credit { max-width: 60vw; font-size: 10.5px; }
+  .chapter__quote { font-size: 12.5px; }
+  .chapter__items li { font-size: 12px; }
+
+  /* スマホ: 遺物は上寄りの中央、名札は下。年号は遺物の背後 */
+  .relic, .hero { height: 200vh; }
+  .rl { place-content: start center; padding: 21vh 0 0; }
+  .rl__year { font-size: 46vw; }
+  .rl__word { font-size: 16vw; }
+  .rl__cap { font-size: 10px; letter-spacing: 0.4em; margin-bottom: 1.4vh; }
+  .rl__anno { font-size: 12px; margin-top: 1.6vh; }
+  .rl__sub { font-size: 3.6vw; letter-spacing: 0.7em; }
+  .relic__info, .hero .relic__info { left: 16px; right: 16px; bottom: 5vh; width: auto; text-align: left; }
+  .relic__name { font-size: 26px; }
+  .relic__note { font-size: 12.5px; line-height: 1.95; }
+  .relic__meter { display: none; }
+  .hero .relic__info { display: none; }
+  .hero__meta { left: 16px; right: 16px; bottom: 9vh; width: auto; justify-items: center; text-align: center; }
+  .hero__tag { font-size: 12px; line-height: 1.9; }
+  .hero__hint { display: none; }
+  .finale__inner { padding: 52px 24px 44px; }
+}
+
+/* 背の低い画面ではページをさらに詰める */
+@media (min-width: 821px) and (max-height: 780px) {
+  .chapter__text { width: min(500px, 42vw); padding: 42px 32px 22px; }
+  .chapter__title { font-size: clamp(22px, 2.1vw, 30px); margin: 8px 0 10px; }
+  .chapter__lead { font-size: 13px; line-height: 1.8; margin-bottom: 8px; }
+  .chapter__body { font-size: 12px; line-height: 1.8; }
+  .chapter__quote { margin-top: 10px; font-size: 12.5px; }
+  .chapter__items { gap: 4px; margin-top: 10px; }
+  .chapter__items li { font-size: 12px; line-height: 1.6; }
+  .chapter__orn { margin: 10px 0 2px; }
+  .chapter__facts dd { font-size: 16px; }
+  .chapter__initial { width: 54px; height: 54px; top: -20px; font-size: 20px; }
+  .chapter__yr { font-size: 32px; }
+  .chapter__date { margin-top: 6px; padding-bottom: 6px; }
+  .finale__inner { padding: 38px 40px 30px; }
+  .finale__fin { font-size: 28px; }
+  .finale__cite, .finale__epilogue { font-size: 11.5px; line-height: 1.8; }
+  .finale__orn { margin-top: 10px; }
+  .finale__more { margin-top: 12px; gap: 8px; }
+  .finale__sources { margin-top: 10px; font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+  .grain { display: none; }
+}
+
+</style>
+<style>
+@media (max-width: 820px) {
+  .chapter__lead { font-size: 15.5px !important; line-height: 1.95 !important; }
+  .chapter__body, .relic__note, .finale__epilogue { font-size: 14.5px !important; line-height: 1.95 !important; }
+  .hero__tag, .finale__cite { font-size: 13.5px !important; }
+  .chapter__credit, .finale__sources { font-size: 11.5px !important; }
+}
+</style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js" defer></script>
+  <script>
+window.__RES = {};
+window.__resReady = Promise.all((window.matchMedia("(max-width: 820px)").matches ? ["res/m0.json","res/m1.json"] : ["res/res0.json","res/res1.json","res/res2.json"]).map(function (u) {
+  return fetch(u).then(function (r) { return r.json(); }).then(function (o) { Object.assign(window.__RES, o); });
+}));
+window.__R = u => window.__RES[String(u).split('?')[0]] || u;
+(() => { const f = window.fetch.bind(window);
+  window.fetch = (u, o) => f(typeof u === 'string' ? window.__R(u) : u, o); })();
+</script>
+<script type="module">
+await window.__resReady;
+
+/* =========================================================
+   LIBER VITAE · 立体版 — main.js
+   各章は「遺物（Blender/Cycles で描いた3DCGの連番）」→「名画＋本文」の二幕。
+   星屑が遺物の輪郭に集まって実物に現像され、スクロールで遺物が回り、
+   最後のコマから星屑に崩れて名画へ飛ぶ。背景は油彩の空（別キャンバス）。
+   遺物の背後には巨大な年号（DOM）を置き、空 → 年号 → 遺物 → 頁 の奥行きを作る。
+   ========================================================= */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+
+const mqMobile = window.matchMedia('(max-width: 820px)');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COUNT = mqMobile.matches ? 22000 : 46000;
+const FIT_RADIUS = 2.35;
+const CAM_Z = 11;
+const FOV = 35;
+const MORPH_START = 0.6;      // 絵の場面: 滞在の何割目から次へ崩れ始めるか
+const RELIC_MS = 0.74;        // 遺物の場面: 滞在の 74% を回転に使う
+const pad4 = n => String(n).padStart(4, '0');
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s = '') => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 文中の数字を <span class="num"> で包む（読みやすい数字書体にするため）
+const numify = html => html.replace(/(<[^>]*>)|(\d[\d,.:]*)/g, (m, tag, n) => tag || `<span class="num">${n}</span>`);
+const escn = s => numify(esc(s));
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const smooth = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const roman = y => {
+  let n = parseInt(y, 10);
+  if (!n) return String(y);
+  return [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
+    .reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+};
+
+async function fetchJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+/* ---------------------------------------------------------------- DOM 描画 */
+function renderStory(data, index, id) {
+  const chars = [...data.name.display].map((c, i) => `<span class="ch" style="--i:${i}">${esc(c)}</span>`).join('');
+  const meter = `
+      <div class="relic__meter" aria-hidden="true">
+        <span class="relic__deg"><b>0</b>°</span>
+        <span class="relic__bar"><i></i></span>
+        <span class="relic__src">MODELLVM · BLENDER · CYCLES</span>
+      </div>`;
+  const relicInfo = (r, eyebrow, idp) => `
+      <div class="relic__info">
+        <p class="relic__eyebrow reveal" style="--i:0">${eyebrow}</p>
+        <h3 class="relic__name reveal" style="--i:1" id="${idp}">${esc(r.name)}</h3>
+        <p class="relic__ja reveal" style="--i:2">${esc(r.ja)}</p>
+        <p class="relic__note reveal" style="--i:3">${escn(r.note)}</p>
+      </div>`;
+  const hr = data.hero.relic;
+  const hero = `
+  <section class="scene hero relic" aria-label="序章">
+    <div class="stage">
+      <h1 class="sr-only">${esc(data.name.ja)} 自叙伝</h1>
+      <div class="hero__meta">
+        <p class="hero__kicker">${esc(data.hero.kicker || '')}</p>
+        <p class="hero__ja">${esc(data.name.ja)}</p>
+        <p class="hero__life">${escn(data.lifespan)}</p>
+        <p class="hero__tag">${esc(data.tagline)}</p>
+      </div>
+      ${hr ? relicInfo(hr, 'RELIQVIA · PROLOGVS', 'r-0-name') : ''}
+      ${hr ? meter : ''}
+      <p class="hero__hint">${esc(data.hero.scrollHint || 'SCROLL')}</p>
+    </div>
+  </section>`;
+
+  const relicSection = (c, i) => c.relic ? `
+  <section class="scene relic" id="ch-${i + 1}" aria-labelledby="r-${i + 1}-name">
+    <div class="stage">
+      ${relicInfo(c.relic, `RELIQVIA ${esc(c.numeral)} <em>· ${esc(c.place)}</em>`, `r-${i + 1}-name`)}
+      ${meter}
+    </div>
+  </section>` : '';
+
+  // 遺物の背後に置く巨大な年号（空と遺物のあいだの層）
+  $('.relic-layer').innerHTML =
+    (hr ? `<div class="rl rl--hero" data-k="hero"><span class="rl__word">${chars}</span><span class="rl__sub">${esc(data.name.sub || '')}</span></div>` : '') +
+    data.chapters.map((c, i) => c.relic ? `<div class="rl" data-k="${i + 1}"><span class="rl__cap">CAPITVLVM ${esc(c.numeral)}</span><span class="rl__year">${esc(c.year)}</span><span class="rl__anno">ANNO DOMINI ${roman(c.year)}</span></div>` : '').join('');
+
+  const chapters = data.chapters.map((c, i) => {
+    const side = c.side === 'right' ? 'right' : 'left';
+    return relicSection(c, i) + `
+  <section class="scene chapter chapter--${side}" id="ch-${i + 1}-p" aria-labelledby="ch-${i + 1}-title">
+    <div class="stage">
+      <article class="chapter__text">
+        <div class="page-bg" aria-hidden="true"></div>
+        <div class="chapter__initial" aria-hidden="true">${esc(c.numeral)}</div>
+        <p class="chapter__eyebrow reveal" style="--i:0">CAPITVLVM ${esc(c.numeral)} <em>· ${esc(c.place)}</em></p>
+        <p class="chapter__date reveal" style="--i:0">
+          <span class="chapter__yr">${esc((c.period || c.year).split('—')[0].trim())}</span>${(c.period || '').includes('—') ? `<span class="chapter__yr-to">— ${esc(c.period.split('—')[1].trim())}</span>` : ''}
+          ${c.age ? `<span class="chapter__age">${escn(c.age)}</span>` : ''}
+          <span class="chapter__anno">ANNO DOMINI ${roman(c.year)}</span>
+        </p>
+        <h2 class="chapter__title reveal" style="--i:1" id="ch-${i + 1}-title">${esc(c.title)}</h2>
+        <p class="chapter__lead reveal" style="--i:2">${escn(c.lead)}</p>
+        <p class="chapter__body reveal" style="--i:3">${escn(c.body)}</p>
+        ${c.items?.length ? `<ul class="chapter__items reveal" style="--i:4">${c.items.map(t => `<li>${numify(t)}</li>`).join('')}</ul>` : ''}
+        ${c.quote ? `<blockquote class="chapter__quote reveal" style="--i:4">「${escn(c.quote)}」<cite>— ナポレオン</cite></blockquote>` : ''}
+        ${c.facts?.length ? `<p class="chapter__orn ornament reveal" style="--i:5" aria-hidden="true">❧</p>
+        <dl class="chapter__facts reveal" style="--i:6">${c.facts.map(f => `<div><dt>${escn(f.k)}</dt><dd>${escn(f.v)}</dd></div>`).join('')}</dl>` : ''}
+      </article>
+      <div class="chapter__caption">
+        <p class="chapter__year" aria-hidden="true">${esc(c.year)}</p>
+        ${c.credit ? `<p class="chapter__credit">${escn(c.credit)}</p>` : ''}
+      </div>
+    </div>
+  </section>`;
+  }).join('');
+
+  const people = index.people.map(p =>
+    `<li><a href="?p=${encodeURIComponent(p.id)}"${p.id === id ? ' aria-current="page"' : ''}>${esc(p.name)}<span>${esc(p.lifespan)}</span></a></li>`).join('');
+  const f = data.finale;
+  const co = data.colophon || f;
+  // 格言は一字ずつ出すため、文字ごとに span で包む（<br> で改行）
+  let qi = 0;
+  const quoteHTML = f.quote.split('<br>').map(line =>
+    `<span class="ql">${[...line].map(ch => `<span class="qc" style="--i:${qi++}">${esc(ch)}</span>`).join('')}</span>`).join('');
+  const finale = `
+  <section class="scene finale" aria-label="終章 語録">
+    <div class="stage">
+      <div class="finale__maxim">
+        ${f.kicker ? `<p class="finale__kicker">${esc(f.kicker)}</p>` : ''}
+        <p class="finale__quote" aria-label="${esc(f.quote.replace(/<br>/g, ''))}">${quoteHTML}</p>
+        <span class="finale__rule" aria-hidden="true"></span>
+        ${f.fr ? `<p class="finale__fr">${esc(f.fr)}</p>` : ''}
+        <div class="finale__sign" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>`;
+  const colophon = data.colophon ? `
+  <section class="scene colophon" aria-label="奥付">
+    <div class="stage">
+      <div class="finale__inner">
+        <div class="page-bg" aria-hidden="true"></div>
+        <p class="finale__fin reveal" style="--i:0">${esc(co.title || 'Finis')}</p>
+        ${co.cite ? `<p class="finale__cite reveal" style="--i:1">${escn(co.cite)}</p>` : ''}
+        <p class="finale__orn ornament reveal" style="--i:2" aria-hidden="true">❦</p>
+        ${co.epilogue ? `<p class="finale__epilogue reveal" style="--i:2">${escn(co.epilogue)}</p>` : ''}
+        <div class="finale__more reveal" style="--i:3">
+          <p>ALIAE VITAE</p>
+          <ul class="people">${people}</ul>
+          <button class="finale__top" type="button">AD INITIVM ↑</button>
+        </div>
+        ${co.sources ? `<p class="finale__sources reveal" style="--i:4">${co.sources}</p>` : ''}
+        <div class="seal finale__seal" aria-hidden="true"><span>${esc(data.name.display[0])}</span></div>
+      </div>
+    </div>
+  </section>` : '';
+
+  $('#story').innerHTML = hero + chapters + finale + colophon;
+  $('.timeline__list').innerHTML = data.chapters.map((c, i) =>
+    `<li><button type="button" data-goto="${i + 1}" aria-label="第${esc(c.numeral)}章 ${esc(c.year)}年 ${esc(c.title)}"><small>${esc(c.year)}</small><span class="tl-num">${esc(c.numeral)}</span></button></li>`).join('');
+
+  document.title = `${data.name.ja} — 自叙伝`;
+  $('meta[name="description"]').setAttribute('content', data.description || data.tagline);
+}
+
+/* ---------------------------------------------------------------- 形状 → 粒子 */
+function normalize(arr) {
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i < arr.length; i += 3) box.expandByPoint(v.set(arr[i], arr[i + 1], arr[i + 2]));
+  const c = box.getCenter(new THREE.Vector3());
+  let r = 0;
+  for (let i = 0; i < arr.length; i += 3) {
+    arr[i] -= c.x; arr[i + 1] -= c.y; arr[i + 2] -= c.z;
+    r = Math.max(r, Math.hypot(arr[i], arr[i + 1], arr[i + 2]));
+  }
+  const s = FIT_RADIUS / (r || 1);
+  for (let i = 0; i < arr.length; i++) arr[i] *= s;
+  return arr;
+}
+
+function sampleMesh(mesh) {
+  const sampler = new MeshSurfaceSampler(new THREE.Mesh(mesh.geometry)).build();
+  const out = new Float32Array(COUNT * 3);
+  const p = new THREE.Vector3();
+  for (let i = 0; i < COUNT; i++) {
+    sampler.sample(p);
+    out[i * 3] = p.x; out[i * 3 + 1] = p.y; out[i * 3 + 2] = p.z;
+  }
+  return normalize(out);
+}
+
+// GLB に無い組み込み形状（"@" で始まる名前）
+const BUILTIN = {
+  '@stars'() {
+    const out = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2;
+      const r = 5 + Math.pow(Math.random(), 0.6) * 11;
+      const s = Math.sqrt(1 - u * u);
+      out[i * 3] = r * s * Math.cos(th);
+      out[i * 3 + 1] = r * u * 0.7;
+      out[i * 3 + 2] = r * s * Math.sin(th) - 4;
+    }
+    return out;
+  },
+  '@sphere'() {
+    const out = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      out.set([FIT_RADIUS * s * Math.cos(th), FIT_RADIUS * u, FIT_RADIUS * s * Math.sin(th)], i * 3);
+    }
+    return out;
+  },
+};
+
+// 画像（絵画・写真）→ 粒子。各粒子がその位置の画素の色を持つ
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`image load failed: ${url}`));
+    img.src = window.__R(url);
+  });
+}
+const srgbToLinear = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+async function sampleImage(url) {
+  const img = await loadImage(url);
+  const aspect = img.naturalWidth / img.naturalHeight;
+  const cols = Math.round(Math.sqrt(COUNT * aspect));
+  const rows = Math.floor(COUNT / cols);
+  const cv = document.createElement('canvas');
+  cv.width = cols; cv.height = rows;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, cols, rows);
+  const px = ctx.getImageData(0, 0, cols, rows).data;
+  const pos = new Float32Array(COUNT * 3);
+  const col = new Float32Array(COUNT * 4);
+  for (let i = 0; i < COUNT; i++) {
+    const cell = i < cols * rows ? i : Math.floor(Math.random() * cols * rows);
+    const cx = cell % cols, cy = Math.floor(cell / cols);
+    const o = cell * 4;
+    const r = px[o] / 255, g = px[o + 1] / 255, b = px[o + 2] / 255;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    let x = ((cx + Math.random()) / cols - 0.5) * aspect;
+    let y = 0.5 - (cy + Math.random()) / rows;
+    // 縁は砂がこぼれるように外へ散らす
+    const edge = Math.min(x + aspect / 2, aspect / 2 - x, y + 0.5, 0.5 - y);
+    if (edge < 0.035 && Math.random() < 0.55) {
+      const k = Math.pow(Math.random(), 2) * 0.09 * (1 - edge / 0.035);
+      x += Math.sign(x) * k * (Math.abs(x) / (aspect / 2) > Math.abs(y) / 0.5 ? 1 : Math.random() * 0.4);
+      y += Math.sign(y) * k * (Math.abs(y) / 0.5 >= Math.abs(x) / (aspect / 2) ? 1 : Math.random() * 0.4);
+    }
+    pos[i * 3] = x;
+    pos[i * 3 + 1] = y;
+    pos[i * 3 + 2] = (lum - 0.5) * 0.06 + (Math.random() - 0.5) * 0.015;   // 明るい所ほど手前（浮き彫り）
+    col[i * 4] = srgbToLinear(r); col[i * 4 + 1] = srgbToLinear(g); col[i * 4 + 2] = srgbToLinear(b); col[i * 4 + 3] = 1;
+  }
+  const k = FIT_RADIUS / Math.hypot(aspect / 2, 0.5);   // 中心は原点のまま、倍率だけ固定
+  for (let i = 0; i < pos.length; i++) pos[i] *= k;
+  return { pos, col, aspect, img, w: aspect * k, h: k };
+}
+
+// 遺物（透過PNG/WebPの1コマ）→ 粒子。不透明な画素だけに星屑を置く
+const relicURL = (base, id, f) => `${base}relics/${id}/${pad4(f)}.webp`;
+async function sampleRelic(url) {
+  const img = await loadImage(url);
+  const S = 420;
+  const cv = document.createElement('canvas');
+  cv.width = S; cv.height = S;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, S, S);
+  const px = ctx.getImageData(0, 0, S, S).data;
+  const solid = [];
+  for (let c = 0; c < S * S; c++) if (px[c * 4 + 3] > 150) solid.push(c);
+  const n = solid.length;
+  if (!n) throw new Error(`empty relic frame: ${url}`);
+  const pos = new Float32Array(COUNT * 3);
+  const col = new Float32Array(COUNT * 4);
+  for (let i = 0; i < COUNT; i++) {
+    const cell = solid[Math.min(n - 1, Math.floor((i + Math.random()) * n / COUNT))];
+    const cx = cell % S, cy = Math.floor(cell / S), o = cell * 4;
+    const r = px[o] / 255, g = px[o + 1] / 255, b = px[o + 2] / 255;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    pos[i * 3] = (cx + Math.random()) / S - 0.5;
+    pos[i * 3 + 1] = 0.5 - (cy + Math.random()) / S;
+    pos[i * 3 + 2] = (lum - 0.5) * 0.08 + (Math.random() - 0.5) * 0.02;
+    col[i * 4] = srgbToLinear(r); col[i * 4 + 1] = srgbToLinear(g); col[i * 4 + 2] = srgbToLinear(b); col[i * 4 + 3] = 1;
+  }
+  const k = FIT_RADIUS / Math.hypot(0.5, 0.5);
+  for (let i = 0; i < pos.length; i++) pos[i] *= k;
+  return { pos, col, relicImg: img, w: k, h: k };
+}
+
+// 遺物の連番を必要になってから読む（近くの章に来たら先読み）
+function frameStore(base, id, frames) {
+  const imgs = new Array(frames).fill(null);
+  let started = false;
+  return {
+    imgs, frames,
+    seed(i, img) { if (img) imgs[i] = img; },
+    load() {
+      if (started) return;
+      started = true;
+      let next = 0;
+      const worker = async () => {
+        while (next < frames) {
+          const i = next++;
+          if (imgs[i]) continue;
+          try { const im = await loadImage(relicURL(base, id, i + 1)); if (im.decode) await im.decode(); imgs[i] = im; } catch (e) { /* 欠けたコマは近いコマで代用 */ }
+        }
+      };
+      for (let w = 0; w < 6; w++) worker();
+    },
+    get(i) {
+      if (imgs[i]) return imgs[i];
+      for (let d = 1; d < frames; d++) {
+        if (imgs[i - d]) return imgs[i - d];
+        if (imgs[i + d]) return imgs[i + d];
+      }
+      return null;
+    },
+  };
+}
+
+// 文字（"上の行|下の行"）→ 粒子。碑文体 Cinzel で描いてから画素を拾う
+async function sampleText(spec) {
+  const lines = spec.split('|');
+  try { await document.fonts.load('700 160px "Cinzel"'); } catch (e) { /* 失敗しても代替書体で描く */ }
+  const fs = 160, lh = fs * 1.15, pad = 24;
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.font = `700 ${fs}px "Cinzel", serif`;
+  const w = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + pad * 2;
+  const h = Math.ceil(lh * lines.length) + pad * 2;
+  cv.width = w; cv.height = h;
+  ctx.font = `700 ${fs}px "Cinzel", serif`;
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, w / 2, pad + lh * (i + 0.5)));
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const pts = [];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (px[(y * w + x) * 4 + 3] > 120) pts.push(x, y);
+  const n = pts.length / 2;
+  const aspect = w / h;
+  const k = FIT_RADIUS / Math.hypot(aspect / 2, 0.5);
+  const out = new Float32Array(COUNT * 3);
+  for (let i = 0; i < COUNT; i++) {
+    const j = Math.floor(Math.random() * n);
+    out[i * 3] = ((pts[j * 2] + Math.random() * 2) / w - 0.5) * aspect * k;
+    out[i * 3 + 1] = (0.5 - (pts[j * 2 + 1] + Math.random() * 2) / h) * k;
+    out[i * 3 + 2] = (Math.random() - 0.5) * 0.05;
+  }
+  return { pos: out, col: null, text: { w: aspect * k, h: k } };
+}
+
+async function loadShapes(base, model, names, onProgress) {
+  const meshes = {};
+  const todoNames = [...new Set(names)];
+  if (model && todoNames.some(n => !n.startsWith('@'))) {
+    const gltf = await new Promise((resolve, reject) => new GLTFLoader().load(
+      base + model, resolve, xhr => { if (xhr.total) onProgress(0.4 * xhr.loaded / xhr.total); }, reject));
+    gltf.scene.traverse(o => { if (o.isMesh) meshes[o.name] = o; });
+  }
+  const shapes = {};
+  const todo = [...new Set(names)];
+  for (let k = 0; k < todo.length; k++) {
+    const name = todo[k];
+    if (name.startsWith('@relic:')) {
+      const [, rid, f] = name.split(':');
+      try { shapes[name] = await sampleRelic(relicURL(base, rid, +f)); }
+      catch (e) { console.warn(`[liber-vitae] relic not rendered yet: ${rid}`); shapes[name] = { pos: BUILTIN['@sphere'](), col: null }; }
+    }
+    else if (name.startsWith('@image:')) shapes[name] = await sampleImage(base + name.slice(7));
+    else if (name.startsWith('@text:')) shapes[name] = await sampleText(name.slice(6));
+    else if (BUILTIN[name]) shapes[name] = { pos: BUILTIN[name](), col: null };
+    else if (meshes[name]) shapes[name] = { pos: sampleMesh(meshes[name]), col: null };
+    else { console.warn(`[liber-vitae] shape not found: ${name}`); shapes[name] = { pos: BUILTIN['@sphere'](), col: null }; }
+    onProgress(0.4 + 0.6 * (k + 1) / todo.length);
+    await new Promise(r => setTimeout(r, 0));   // UI を固めない
+  }
+  return shapes;
+}
+
+/* ---------------------------------------------------------------- シェーダ */
+const NOISE3 = /* glsl */`
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}`;
+
+/* 油彩の空: 斜めに流れる雲・切れ間の光・筆の跡・キャンバス目・ニス焼け */
+const skyVert = /* glsl */`
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+const skyFrag = /* glsl */`
+uniform vec3 uDeep, uMid, uLight;
+uniform float uTime, uAspect;
+uniform vec2 uLightPos;
+varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+}
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return v; }
+void main(){
+  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+  float a = -0.55;
+  mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a));
+  vec2 q = R * p; q.x *= 0.42;                         // 斜めに引き伸ばした雲
+  float t = uTime * 0.012;
+  float n1 = fbm(q * 2.4 + vec2(t, 0.0));
+  float n2 = fbm(q * 5.5 + n1 * 1.6 - vec2(t * 1.6, 0.0));
+  float clouds = smoothstep(0.28, 0.82, n1 * 0.62 + n2 * 0.48);
+  vec3 col = mix(uDeep, uMid, clouds);
+  float lightMask = smoothstep(1.05, 0.0, length((p - uLightPos) * vec2(0.8, 1.2)));
+  float rift = smoothstep(0.42, 0.85, n2 + lightMask * 0.35) * lightMask;  // 雲の切れ間
+  col = mix(col, uLight, rift * 0.85);
+  float strokes = fbm(vec2(q.x * 46.0, q.y * 4.0) + n1 * 3.0);            // 筆の跡
+  col *= 0.9 + 0.16 * strokes;
+  vec2 g = gl_FragCoord.xy;
+  col *= 1.0 + 0.03 * sin(g.x * 1.7) * sin(g.y * 1.7);                   // キャンバス目
+  float v = smoothstep(1.3, 0.25, length(p * vec2(0.85, 1.15)));
+  col *= mix(0.42, 1.0, v);                                              // 周縁を暗く
+  col = mix(col, col * vec3(1.06, 0.96, 0.82), 0.35);                    // ニス焼け
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const particleVert = /* glsl */`
+uniform float uTime, uMorph, uPixelRatio, uSize, uTurb, uMouseStrength;
+uniform vec3 uMouse;
+uniform vec3 uLightDir;
+attribute vec3 aFrom;
+attribute vec3 aTo;
+attribute float aRand;
+attribute float aPick;
+attribute vec4 aColFrom;
+attribute vec4 aColTo;
+varying vec4 vImg;
+varying float vPick;
+varying float vShade;
+varying float vAlpha;
+varying float vSpark;
+${NOISE3}
+void main(){
+  float delay = aRand * 0.35;
+  float t = clamp((uMorph - delay) / 0.65, 0.0, 1.0);
+  t = t * t * (3.0 - 2.0 * t);
+  vec3 base = mix(aFrom, aTo, t);
+  float swirl = sin(t * 3.14159265);
+  vImg = mix(aColFrom, aColTo, t);
+  float ts = uTime * 0.12;
+  vec3 q = base * 0.55;
+  vec3 n = vec3(snoise(q + vec3(0.0, ts, 0.0)), snoise(q + vec3(17.3, -ts, 4.1)), snoise(q + vec3(-9.2, 3.7, ts)));
+  vec3 p = base + n * (swirl * 1.6 + uTurb);
+  vec4 world = modelMatrix * vec4(p, 1.0);
+  vec3 dir = world.xyz - uMouse;
+  float d = length(dir);
+  float push = smoothstep(1.6, 0.0, d) * uMouseStrength;
+  world.xyz += normalize(dir + vec3(1e-4)) * push * (0.5 + aRand);
+  vec4 mv = viewMatrix * world;
+  gl_Position = projectionMatrix * mv;
+  // 左上からの光で陰影（中心からの向きを法線の代わりに使う）
+  vec3 nrm = normalize(mat3(modelMatrix) * base + vec3(1e-4));
+  vShade = 0.55 + 0.55 * clamp(dot(nrm, uLightDir) * 0.5 + 0.5, 0.0, 1.0);
+  vShade *= smoothstep(-22.0, -7.0, mv.z) * 0.35 + 0.75;
+  float jitter = mix(0.5 + pow(aRand, 2.0) * 1.3, 2.5 + aRand * 0.7, vImg.w);  // 絵のときは粒をそろえて隙間を埋める
+  float size = uSize * jitter * (1.0 + swirl * 0.7 + push * 0.5);
+  gl_PointSize = size * uPixelRatio * (10.0 / -mv.z);
+  float region = snoise(base * 0.42 + vec3(3.1, 7.7, 1.3));          // 場所ごとの色面
+  vPick = clamp(region * 0.5 + 0.5 + (aPick - 0.5) * 0.16, 0.0, 1.0);
+  vSpark = step(0.985, fract(aRand * 91.7)) * (0.6 + 0.4 * sin(uTime * 2.3 + aRand * 80.0));
+  vAlpha = 0.72 + 0.28 * fract(aRand * 7.31);
+}`;
+
+const particleFrag = /* glsl */`
+uniform vec3 uC1, uC2, uC3;
+uniform float uOpacity;
+varying vec4 vImg;
+varying float vPick;
+varying float vShade;
+varying float vAlpha;
+varying float vSpark;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c);
+  if (r > 0.5) discard;
+  vec3 col = vPick > 0.44 ? uC1 : (vPick < 0.29 ? uC2 : uC3);   // 主色・差し色・第三色の色面
+  col *= vShade;
+  col += vSpark * 0.6;                                         // ときどき瞬く星屑
+  vec3 img = vImg.rgb * (0.9 + 0.2 * vShade) + vSpark * 0.25;  // 絵の色（砂粒の陰影を少しだけ）
+  col = mix(col, img, vImg.w);
+  float a = mix(smoothstep(0.5, 0.18, r), smoothstep(0.5, 0.38, r), vImg.w) * mix(vAlpha, 0.97, vImg.w);
+  gl_FragColor = vec4(col, a * uOpacity);
+  #include <colorspace_fragment>
+}`;
+
+/* 写真の板: 砂粒が集まりきったら、一粒ずつ写真に置き換わる（uDevelop 0→1） */
+const photoVert = /* glsl */`
+varying vec2 vUv;
+varying vec3 vWorld;
+void main(){
+  vUv = uv;
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const photoFrag = /* glsl */`
+uniform sampler2D uMap;
+uniform float uDevelop, uHole, uRelic;
+uniform vec3 uMouse;
+uniform vec2 uGrain;
+varying vec2 vUv;
+varying vec3 vWorld;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+}
+void main(){
+  vec4 tex = texture2D(uMap, vUv);
+  float coarse = vnoise(vUv * vec2(38.0, 45.0));
+  float grain = hash(floor(vUv * uGrain));                       // 砂粒ひとつ分の升目
+  float edge = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+  float mask = mix(smoothstep(0.004, 0.03, edge + (coarse - 0.5) * 0.03), tex.a, uRelic);   // 絵は縁を砂のまま残す／遺物は透過のとおり
+  float dev = step(grain * 0.85 + coarse * 0.15, uDevelop * 1.02);      // 一粒ずつ現像
+  float d = distance(vWorld, uMouse);
+  float hole = step(grain, smoothstep(1.0, 0.2, d + (coarse - 0.5) * 0.5) * uHole);  // なぞると砂に戻る
+  float a = mask * dev * (1.0 - hole);
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(tex.rgb, a);
+  #include <colorspace_fragment>
+}`;
+
+const dustVert = /* glsl */`
+uniform float uTime, uPixelRatio;
+attribute float aRand;
+varying float vA;
+void main(){
+  vec3 p = position;
+  p.y -= mod(uTime * (0.12 + aRand * 0.2) + aRand * 30.0, 30.0) - 15.0;   // ゆっくり降る雪片
+  p.x += sin(uTime * 0.3 + aRand * 20.0) * 0.5 + uTime * 0.05;
+  p.x = mod(p.x + 15.0, 30.0) - 15.0;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = (1.2 + aRand * 2.6) * uPixelRatio * (10.0 / -mv.z);
+  vA = 0.18 + 0.4 * aRand;
+}`;
+const dustFrag = /* glsl */`
+uniform vec3 uCol;
+uniform float uAlpha;
+varying float vA;
+void main(){
+  float r = length(gl_PointCoord - 0.5);
+  if (r > 0.5) discard;
+  gl_FragColor = vec4(uCol, smoothstep(0.5, 0.1, r) * vA * uAlpha);
+  #include <colorspace_fragment>
+}`;
+
+/* ---------------------------------------------------------------- メイン */
+async function main() {
+  const index = await fetchJSON('people/index.json');
+  const id = new URLSearchParams(location.search).get('p') || index.default;
+  const base = `people/${encodeURIComponent(id)}/`;
+  const data = await fetchJSON(base + 'data.json');
+  renderStory(data, index, id);
+
+  // 場面の並び: 序章（遺物）→ [遺物 → 名画] × 章 → 終章 → 奥付
+  const col3 = (arr, def) => (arr || def).map(c => new THREE.Color(c));
+  const DEF_PAL = ['#efe7d8', '#b8322a', '#2a3756'], DEF_SKY = ['#1b2129', '#4e5a64', '#b3b6b1'];
+  const mkRelic = (r, o, chapter) => ({
+    kind: 'relic', side: 'center', relic: r, chapter,
+    shapeIn: `@relic:${r.id}:1`, shapeOut: `@relic:${r.id}:${r.frames}`,
+    pal: col3(o.palette, DEF_PAL),
+    sky: col3(o.sky, DEF_SKY).map((c, j) => c.multiplyScalar(j === 2 ? 0.85 : 0.78)),   // 遺物の背後は少し暗い空に
+  });
+  const mkPlain = (o, kind, side, chapter) => ({
+    kind, side, chapter, shapeIn: o.shape, shapeOut: o.shape,
+    pal: col3(o.palette || o.tint, DEF_PAL), sky: col3(o.sky, DEF_SKY),
+  });
+  const scenes = [data.hero.relic ? mkRelic(data.hero.relic, data.hero, 0) : mkPlain(data.hero, 'hero', 'center', 0)];
+  data.chapters.forEach((c, i) => {
+    if (c.relic) scenes.push(mkRelic(c.relic, c, i + 1));
+    scenes.push(mkPlain(c, 'chapter', c.side === 'right' ? 'right' : 'left', i + 1));
+  });
+  scenes.push(mkPlain(data.finale, 'finale', 'center', -1));
+  if (data.colophon) scenes.push(mkPlain(data.colophon, 'colophon', 'center', -2));
+  const sections = [...document.querySelectorAll('#story > .scene')];
+  const msOf = k => scenes[k].kind === 'relic' ? RELIC_MS : MORPH_START;
+
+  const pctEl = $('.loader__pct');
+  const barEl = $('.loader__bar span');
+  const setProgress = p => { const v = Math.round(p * 100); pctEl.textContent = v; barEl.style.width = v + '%'; };
+
+  /* ---- WebGL（空と、星屑・絵・遺物の2枚） ---- */
+  let renderer, skyRenderer;
+  try {
+    skyRenderer = new THREE.WebGLRenderer({ canvas: $('#sky'), antialias: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    console.warn('WebGL unavailable', e);
+    document.body.classList.remove('is-loading');
+    document.body.classList.add('is-ready', 'no-webgl');
+    setupScrollOnly(sections);
+    return;
+  }
+  const DPR = Math.min(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x000000, 0);
+  skyRenderer.setPixelRatio(Math.min(DPR, 1.25));   // 空は柔らかいので低めの解像度で十分
+  skyRenderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(0, 0, CAM_Z);
+
+  // 背景の油彩の空（画面いっぱいの板・別キャンバス）
+  const skyScene = new THREE.Scene();
+  const skyCam = new THREE.Camera();
+  const skyU = {
+    uDeep: { value: scenes[0].sky[0].clone() }, uMid: { value: scenes[0].sky[1].clone() }, uLight: { value: scenes[0].sky[2].clone() },
+    uTime: { value: 0 }, uAspect: { value: innerWidth / innerHeight }, uLightPos: { value: new THREE.Vector2(0.35, 0.28) },
+  };
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: skyU, vertexShader: skyVert, fragmentShader: skyFrag, depthWrite: false, depthTest: false,
+  }));
+  sky.frustumCulled = false;
+  skyScene.add(sky);
+
+  const names = [...new Set([...scenes.flatMap(s => [s.shapeIn, s.shapeOut]), '@stars'])];
+  const shapes = await loadShapes(base, data.model, names, setProgress);
+  scenes.forEach(s => {
+    const sh = shapes[s.shapeIn];
+    s.aspect = s.kind === 'relic' ? 0 : (sh.aspect || 0);
+    s.text = sh.text || null;
+    s.h = sh.h || 0;
+  });
+
+  // 署名（SVG）を差し込み、ペンで書くように描くための線の長さを測る
+  if (data.finale.signature) {
+    fetch(base + data.finale.signature).then(r => r.ok ? r.text() : '').then(svg => {
+      const box = $('.finale__sign');
+      if (!box || !svg) return;
+      box.innerHTML = svg.replace(/<\?xml[^>]*>/, '');
+      const el = box.querySelector('svg');
+      if (el && !el.getAttribute('viewBox')) el.setAttribute('viewBox', `0 0 ${el.getAttribute('width')} ${el.getAttribute('height')}`);
+      el?.removeAttribute('width'); el?.removeAttribute('height');
+      box.querySelectorAll('path').forEach(pth => pth.style.setProperty('--len', Math.ceil(pth.getTotalLength())));
+    }).catch(() => {});
+  }
+
+  // 粒子
+  const geo = new THREE.BufferGeometry();
+  const aFrom = new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3);
+  const aTo = new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3);
+  const rand = new Float32Array(COUNT), pickA = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++) { rand[i] = Math.random(); pickA[i] = Math.random(); }
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
+  geo.setAttribute('aFrom', aFrom);
+  geo.setAttribute('aTo', aTo);
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
+  geo.setAttribute('aPick', new THREE.BufferAttribute(pickA, 1));
+  const aColFrom = new THREE.BufferAttribute(new Float32Array(COUNT * 4), 4);
+  const aColTo = new THREE.BufferAttribute(new Float32Array(COUNT * 4), 4);
+  geo.setAttribute('aColFrom', aColFrom);
+  geo.setAttribute('aColTo', aColTo);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
+
+  const uniforms = {
+    uTime: { value: 0 }, uMorph: { value: 0 }, uPixelRatio: { value: DPR },
+    uSize: { value: mqMobile.matches ? 1.9 : 1.6 }, uTurb: { value: 0.03 },
+    uMouse: { value: new THREE.Vector3(99, 99, 0) }, uMouseStrength: { value: 0 },
+    uLightDir: { value: new THREE.Vector3(-0.55, 0.7, 0.45).normalize() },
+    uC1: { value: scenes[0].pal[0].clone() }, uC2: { value: scenes[0].pal[1].clone() }, uC3: { value: scenes[0].pal[2].clone() },
+    uOpacity: { value: 1 },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms, vertexShader: particleVert, fragmentShader: particleFrag,
+    transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+  });
+  const group = new THREE.Group();
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  group.add(points);
+  scene.add(group);
+
+  // 絵の場面には高解像度の写真の板、遺物の場面には連番を貼る板を重ねる
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const photoHole = { value: 0 };
+  const noHole = { value: 0 };
+  const makePlane = (img, w, h, relic) => {
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (relic) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; } else tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    const cols = relic ? 260 : Math.round(Math.sqrt(COUNT * (w / h)));
+    const pm = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: tex }, uDevelop: { value: 0 }, uHole: relic ? noHole : photoHole, uRelic: { value: relic ? 1 : 0 },
+        uMouse: uniforms.uMouse, uGrain: { value: new THREE.Vector2(cols, relic ? cols : Math.floor(COUNT / cols)) },
+      },
+      vertexShader: photoVert, fragmentShader: photoFrag,
+      transparent: true, depthTest: false, depthWrite: false,
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), pm);
+    plane.renderOrder = 5;
+    plane.frustumCulled = false;
+    plane.visible = false;
+    group.add(plane);
+    return plane;
+  };
+  scenes.forEach(s => {
+    if (s.kind === 'relic') {
+      const A = shapes[s.shapeIn], B = shapes[s.shapeOut];
+      if (!A.relicImg) return;
+      s.store = frameStore(base, s.relic.id, s.relic.frames);
+      s.store.seed(0, A.relicImg);
+      s.store.seed(s.relic.frames - 1, B.relicImg);
+      s.photo = makePlane(A.relicImg, A.w, A.h, true);
+      s.frame = 0;
+      return;
+    }
+    const sh = shapes[s.shapeIn];
+    if (sh.img) s.photo = makePlane(sh.img, sh.w, sh.h, false);
+  });
+  scenes[0].store?.load();   // 序章の遺物はすぐ回せるように全コマ読む
+  const develop = { v: 0 };   // 導入が終わってから写真を浮かび上がらせる
+
+  // 舞う雪片
+  const DUST = 900;
+  const dGeo = new THREE.BufferGeometry();
+  const dPos = new Float32Array(DUST * 3), dRand = new Float32Array(DUST);
+  for (let i = 0; i < DUST; i++) {
+    dPos.set([(Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, -Math.random() * 16 + 3], i * 3);
+    dRand[i] = Math.random();
+  }
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  dGeo.setAttribute('aRand', new THREE.BufferAttribute(dRand, 1));
+  const dUniforms = { uTime: { value: 0 }, uPixelRatio: { value: DPR }, uCol: { value: new THREE.Color('#efe5d2') }, uAlpha: { value: 1 } };
+  const dust = new THREE.Points(dGeo, new THREE.ShaderMaterial({
+    uniforms: dUniforms, vertexShader: dustVert, fragmentShader: dustFrag,
+    transparent: true, depthWrite: false,
+  }));
+  dust.frustumCulled = false;
+  scene.add(dust);
+
+  /* ---- 形状ペアの切替 ---- */
+  let pair = null;
+  function setPair(fromName, toName, key) {
+    if (pair === key) return;
+    pair = key;
+    const A = shapes[fromName], B = shapes[toName];
+    aFrom.array.set(A.pos);
+    aTo.array.set(B.pos);
+    if (A.col) aColFrom.array.set(A.col); else aColFrom.array.fill(0);
+    if (B.col) aColTo.array.set(B.col); else aColTo.array.fill(0);
+    aFrom.needsUpdate = aTo.needsUpdate = aColFrom.needsUpdate = aColTo.needsUpdate = true;
+  }
+
+  /* ---- レイアウト計測 ---- */
+  let vh = innerHeight, metrics = [];
+  function measure() {
+    vh = innerHeight;
+    metrics = sections.map(el => ({ top: el.offsetTop, h: el.offsetHeight, stick: Math.max(1, el.offsetHeight - vh) }));
+  }
+  measure();
+
+  /* ---- スクロール ---- */
+  const lenis = (!REDUCED && window.Lenis) ? new window.Lenis({ lerp: 0.075, smoothWheel: true }) : null;
+  const scrollTo = y => lenis ? lenis.scrollTo(y, { duration: 2.4 }) : window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' });
+  const chapterStart = data.chapters.map((c, i) => scenes.findIndex(s => s.chapter === i + 1));
+  $('.timeline__list').addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]');
+    if (!b) return;
+    const k = chapterStart[+b.dataset.goto - 1];
+    scrollTo(metrics[k].top + 2);
+  });
+  $('.finale__top')?.addEventListener('click', () => scrollTo(0));
+
+  /* ---- マウス ---- */
+  const ndc = new THREE.Vector2(9, 9);
+  const mouseTarget = new THREE.Vector3(99, 99, 0);
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  let mouseEnergy = 0, lastMove = 0;
+  const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+  const cursor = $('.cursor');
+  const cur = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2 };
+  window.addEventListener('pointermove', e => {
+    ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    parallax.tx = ndc.x; parallax.ty = ndc.y;
+    cur.tx = e.clientX; cur.ty = e.clientY;
+    cursor.classList.add('is-on');
+    lastMove = performance.now();
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
+  document.addEventListener('pointerover', e => cursor.classList.toggle('is-hover', !!e.target.closest('a, button')));
+
+  /* ---- 配置 ---- */
+  function layoutTargets() {
+    const aspect = innerWidth / innerHeight;
+    const visH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const visW = visH * aspect;
+    const mobile = mqMobile.matches;
+    const fitScale = Math.min(1, (visW * (mobile ? 0.9 : 0.46)) / (FIT_RADIUS * 2));
+    scenes.forEach(s => {
+      s.x = mobile || s.side === 'center' ? 0 : (s.side === 'left' ? 1 : -1) * visW * 0.19;
+      s.y = mobile && s.side !== 'center' ? visH * 0.26 : 0;
+      s.scale = s.side === 'center' ? Math.min(1, (visW * 0.85) / (FIT_RADIUS * 2)) : fitScale * (mobile ? 0.72 : 1);
+      if (s.text) {   // 文字（@text）は上部に大きく
+        s.x = 0;
+        s.y = visH * (mobile ? 0.26 : 0.27);
+        s.scale = Math.min((visW * (mobile ? 0.94 : 0.76)) / s.text.w, (visH * (mobile ? 0.2 : 0.27)) / s.text.h);
+      }
+      if (s.kind === 'relic' && s.h) {   // 遺物は画面の中央に大きく
+        const target = mobile ? Math.min(visH * 0.6, visW * 1.08) : Math.min(visH * 1.0, visW * 0.62);
+        s.x = 0;
+        s.y = mobile ? visH * 0.1 : -visH * 0.015;
+        s.scale = target / s.h;
+      }
+      if (s.aspect) {   // 絵（@image）は大きく。PC は文章の反対側、スマホは上
+        const h = (2 * FIT_RADIUS) / Math.sqrt(1 + s.aspect * s.aspect), w = h * s.aspect;
+        s.x = mobile ? 0 : (s.side === 'right' ? -visW * 0.235 : visW * 0.195);
+        s.y = mobile ? visH * 0.215 : visH * 0.065;
+        s.scale = mobile ? Math.min((visH * 0.44) / h, (visW * 0.86) / w) : Math.min((visH * 0.7) / h, (visW * 0.37) / w);
+      }
+    });
+    skyU.uAspect.value = aspect;
+  }
+  layoutTargets();
+  let resizeT;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => {
+      renderer.setSize(innerWidth, innerHeight);
+      skyRenderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      measure();
+      layoutTargets();
+    }, 120);
+  });
+
+  /* ---- スクロール位置 → どの形からどの形へ何%か ---- */
+  function scrollState(y) {
+    const n = metrics.length;
+    let i = 0;
+    for (let k = 0; k < n - 1; k++) if (y >= metrics[k].top + metrics[k].stick * msOf(k)) i = k;
+    if (i >= n - 1) i = n - 2;
+    const start = metrics[i].top + metrics[i].stick * msOf(i);
+    const end = metrics[i + 1].top;
+    return { i, m: clamp01((y - start) / Math.max(1, end - start)) };
+  }
+  // 遺物の回転の進み（0 = 1コマ目、1 = 最後のコマ）
+  const relicProgress = (k, y) => clamp01((y - metrics[k].top) / (metrics[k].stick * RELIC_MS));
+
+  let activeIdx = -1;
+  const hudNum = $('.hud__num'), hudPlace = $('.hud__place');
+  const tlButtons = [...document.querySelectorAll('.timeline__list button')];
+  const layerEls = {};
+  document.querySelectorAll('.relic-layer .rl').forEach(el => { layerEls[el.dataset.k] = el; });
+  const meters = sections.map(el => el.querySelector('.relic__deg b'));
+  const lastDeg = [];
+  function updateDOM(y, ready) {
+    let focus = 0;
+    sections.forEach((el, k) => {
+      const m = metrics[k];
+      const s = scenes[k];
+      el.style.setProperty('--p', clamp01((y - m.top) / m.stick).toFixed(4));
+      // スマホの名画の章は頁が流れてくるので、画面に入っている間は表示
+      const mob = mqMobile.matches && s.kind === 'chapter';
+      let start = mob ? m.top - vh * 0.1 : m.top - vh * 0.35;
+      let end = mob ? m.top + m.h - vh * 0.25 : m.top + m.stick * 0.82;
+      if (s.kind === 'relic') { start = m.top - vh * 0.2; end = m.top + m.stick * RELIC_MS; }
+      if (k === 0) start = -1;
+      const on = ready && y >= start && y < end;
+      el.classList.toggle('is-active', on);
+      el.classList.toggle('is-leaving', !on && y >= end);
+      if (y >= m.top - vh * 0.5) focus = k;
+      if (s.kind === 'relic') {
+        const rp = relicProgress(k, y);
+        el.style.setProperty('--rot', rp.toFixed(4));
+        const deg = Math.round(clamp01((rp - 0.04) / 0.96) * 180);
+        if (meters[k] && lastDeg[k] !== deg) { meters[k].textContent = deg; lastDeg[k] = deg; }
+        const layer = layerEls[k === 0 ? 'hero' : String(s.chapter)];
+        if (layer) {
+          layer.classList.toggle('is-on', on);
+          layer.classList.toggle('is-past', !on && y >= end);
+          layer.style.setProperty('--p', rp.toFixed(4));
+        }
+      }
+    });
+    if (focus !== activeIdx) {
+      activeIdx = focus;
+      const sc = scenes[focus];
+      const ch = sc.chapter > 0 ? data.chapters[sc.chapter - 1] : null;
+      hudNum.textContent = ch ? ch.numeral : (sc.chapter === 0 ? '—' : (sc.kind === 'finale' ? 'Maxima' : 'Finis'));
+      hudPlace.textContent = ch ? `${ch.period || ch.year}${ch.age ? ' · ' + ch.age : ''}` : (sc.chapter === 0 ? data.lifespan : '');
+      tlButtons.forEach((b, k) => { if (ch && k === sc.chapter - 1) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      // 近づいた遺物の連番を先読み
+      for (let k = focus; k < Math.min(scenes.length, focus + 4); k++) scenes[k].store?.load();
+    }
+  }
+
+  /* ---- 導入: 星屑 → 序章の遺物 ---- */
+  const intro = { m: REDUCED ? 1 : 0, running: !REDUCED };
+  let ready = false;
+  setPair('@stars', scenes[0].shapeIn, 'intro');
+  setProgress(1);
+  requestAnimationFrame(() => {
+    document.body.classList.remove('is-loading');
+    setTimeout(() => { document.body.classList.add('is-ready'); ready = true; }, 200);
+  });
+  if (lenis) lenis.stop();
+  if (!REDUCED && window.gsap) {
+    window.gsap.to(intro, {
+      m: 1, duration: 3.6, delay: 0.5, ease: 'power2.inOut',
+      onComplete: () => { intro.running = false; lenis?.start(); },
+    });
+    window.gsap.to(develop, { v: 1, duration: 1.6, delay: 0.5 + 3.3, ease: 'power1.inOut' });
+  } else {
+    intro.running = false; lenis?.start(); develop.v = 1;
+  }
+  window.scrollTo(0, 0);
+
+  /* ---- ループ ---- */
+  const clock = new THREE.Clock();
+  const mixCol = (out, a, b, t) => out.copy(a).lerp(b, t);
+  const swayOf = s => s.kind === 'relic' ? 0 : ((s.aspect || s.text) ? 0.22 : 1);   // 遺物と絵は揺らさない
+  let gx = scenes[0].x, gy = scenes[0].y, gs = scenes[0].scale;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    lenis?.raf(now);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    const y = window.scrollY;
+    updateDOM(y, ready);
+
+    let a, b, m;
+    if (intro.running) {
+      setPair('@stars', scenes[0].shapeIn, 'intro');
+      m = intro.m; a = b = scenes[0];
+    } else {
+      const st = scrollState(y);
+      setPair(scenes[st.i].shapeOut, scenes[st.i + 1].shapeIn, st.i);
+      m = st.m; a = scenes[st.i]; b = scenes[st.i + 1];
+    }
+    uniforms.uMorph.value = m;
+    const e = smooth(m);
+
+    // 配色と空模様
+    mixCol(uniforms.uC1.value, a.pal[0], b.pal[0], e);
+    mixCol(uniforms.uC2.value, a.pal[1], b.pal[1], e);
+    mixCol(uniforms.uC3.value, a.pal[2], b.pal[2], e);
+    mixCol(skyU.uDeep.value, a.sky[0], b.sky[0], e);
+    mixCol(skyU.uMid.value, a.sky[1], b.sky[1], e);
+    mixCol(skyU.uLight.value, a.sky[2], b.sky[2], e);
+    dUniforms.uCol.value.copy(uniforms.uC1.value);
+
+    // 位置・大きさ
+    const k = 1 - Math.pow(0.0015, dt);
+    gx += (lerp(a.x, b.x, e) - gx) * k;
+    gy += (lerp(a.y, b.y, e) - gy) * k;
+    gs += (lerp(a.scale, b.scale, e) - gs) * k;
+    parallax.x += (parallax.tx - parallax.x) * k * 0.6;
+    parallax.y += (parallax.ty - parallax.y) * k * 0.6;
+    group.position.set(gx, gy, 0);
+    group.scale.setScalar(gs);
+    const spin = intro.running ? (1 - smooth(intro.m)) * Math.PI * 1.5 : e * Math.PI * 2;
+    const sway = lerp(swayOf(a), swayOf(b), e);
+    group.rotation.y = (Math.sin(t * 0.22) * 0.38 + parallax.x * 0.35) * sway + spin;
+    group.rotation.x = (Math.sin(t * 0.17) * 0.06 - parallax.y * 0.18) * sway;
+    group.updateMatrixWorld();
+
+    // 板: 集まりきった場面だけ現像する（崩れ始めたら砂に戻す）。遺物は回転のコマを送る
+    let relicCover = 0;
+    scenes.forEach((s, idx) => {
+      if (!s.photo) return;
+      let v = 0;
+      if (intro.running) v = 0;
+      else if (s === a && s === b) v = 1;
+      else if (s === a) v = 1 - smooth(clamp01(m / 0.14));
+      else if (s === b) v = smooth(clamp01((m - 0.9) / 0.1));
+      v *= develop.v;
+      s.photo.material.uniforms.uDevelop.value = v;
+      s.photo.visible = v > 0.001;
+      if (s.kind === 'relic') {
+        relicCover = Math.max(relicCover, v);
+        if (s.photo.visible) {
+          const rp = relicProgress(idx, y);
+          const N = s.relic.frames;
+          let f = clamp01((rp - 0.04) / 0.96) * (N - 1);
+          if (!REDUCED) f += Math.sin(t * 0.55) * 1.4 * Math.sin(Math.PI * rp);   // 静止中もかすかに息づく
+          const fi = Math.max(0, Math.min(N - 1, Math.round(f)));
+          const img = s.store.get(fi);
+          const tex = s.photo.material.uniforms.uMap.value;
+          if (img && tex.image !== img) { tex.image = img; tex.needsUpdate = true; }
+        }
+      }
+    });
+    // 遺物が現像されているあいだは星屑を隠す（輪郭がコマごとに変わるため）
+    uniforms.uOpacity.value = 1 - relicCover;
+    dUniforms.uAlpha.value = 1 - relicCover * 0.8;   // 遺物の上に雪片の点が散らないように
+
+    // マウスの斥力
+    ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, mouseTarget)) uniforms.uMouse.value.lerp(mouseTarget, 0.18);
+    const moving = performance.now() - lastMove < 140 ? 1 : 0;
+    mouseEnergy += ((REDUCED ? 0 : 0.25 + 0.75 * moving) - mouseEnergy) * 0.06;
+    uniforms.uMouseStrength.value = mouseEnergy * 0.9;
+    photoHole.value = clamp01((mouseEnergy - 0.25) / 0.75) * 0.95;
+
+    uniforms.uTurb.value = 0.03 + Math.sin(t * 0.5) * 0.01;
+    uniforms.uTime.value = t;
+    dUniforms.uTime.value = t;
+    skyU.uTime.value = REDUCED ? 0 : t;
+    skyU.uLightPos.value.set(0.35 + parallax.x * 0.04, 0.28 + parallax.y * 0.03);
+
+    camera.position.x = parallax.x * 0.3;
+    camera.position.y = parallax.y * 0.2;
+    camera.lookAt(0, 0, 0);
+
+    cur.x += (cur.tx - cur.x) * 0.2; cur.y += (cur.ty - cur.y) * 0.2;
+    cursor.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
+
+    skyRenderer.render(skyScene, skyCam);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+  window.addEventListener('load', measure);
+  document.fonts?.ready.then(measure);
+}
+
+// WebGL が無い環境: 文字だけ読めるようにする
+function setupScrollOnly(sections) {
+  const update = () => {
+    const y = window.scrollY, vh = innerHeight;
+    sections.forEach(el => {
+      const top = el.offsetTop, stick = Math.max(1, el.offsetHeight - vh);
+      el.style.setProperty('--p', clamp01((y - top) / stick).toFixed(4));
+      el.classList.toggle('is-active', y >= top - vh * 0.35 && y < top + stick * 0.82);
+    });
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+main().catch(err => {
+  console.error(err);
+  const l = $('.loader__label');
+  if (l) l.textContent = '読み込みに失敗しました。ローカルサーバ経由で開いてください（README参照）。';
+});
+
+</script>
+
+
+  <!-- 羊皮紙の縁を毛羽立たせるフィルタ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="deckle" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="relic-layer" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ローディング（封蝋） -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="seal" aria-hidden="true"><span>N</span></div>
+    <div class="loader__bar"><span></span></div>
+    <div class="loader__label">頁をひらいています <b class="loader__pct">0</b>%</div>
+  </div>
+
+  <header class="hud">
+    <a class="hud__brand" href="#">LIBER VITAE<span>自叙伝</span></a>
+    <div class="hud__chapter" aria-live="polite"><b class="hud__num">—</b><span class="hud__place"></span></div>
+  </header>
+
+  <nav class="timeline" aria-label="章の移動">
+    <ol class="timeline__list"></ol>
+  </nav>
+
+  <main id="story">
+    <!-- JS が people/<id>/data.json から章を描画する -->
+  </main>
+
+  <div class="cursor" aria-hidden="true"></div>
+  <noscript><p class="noscript">このサイトは JavaScript と WebGL を使っています。</p></noscript>
+</body>
+</html>
