@@ -1,3 +1,33 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noarchive, noimageindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>間 -あわい-</title></head>
-<body><p>ただいま準備中です。</p></body></html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex"><meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>間 -あわい-</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.9 "Hiragino Sans","Noto Sans JP",sans-serif;color:#262522;background:#fff;text-align:center}div{padding:24px;max-width:26em}.d{background:#14110e;color:#e9e0d2}</style></head>
+<body><div id="m" role="status">読み込んでいます</div>
+<script>
+// 中身は鍵をかけて s/ に置いてある。鍵はリンク（?k=…）の中にだけある
+(async()=>{
+  const q=new URLSearchParams(location.search),K=q.get('k')||'',v=q.get('v')||'index',m=document.getElementById('m');
+  const say=t=>{m.textContent=t};
+  if(v!=='index')document.body.className='d';
+  if(!K||!/^[a-z0-9-]+$/.test(v))return say('このページは、リンクかQRコードを受け取った方だけがご覧いただけます。');
+  const enc=s=>new TextEncoder().encode(s),sha=s=>crypto.subtle.digest('SHA-256',enc(s)),raw=window.fetch.bind(window);
+  const BASE=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+  const TYPE={json:'application/json',jpg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg'};
+  const key=await crypto.subtle.importKey('raw',await sha(K),'AES-GCM',false,['decrypt']);
+  const open=async p=>{const n=[...new Uint8Array(await sha(K+'/'+p))].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
+    const r=await raw(BASE+'s/'+n+'.bin');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
+  const blob=async p=>new Blob([await open(p)],{type:TYPE[p.split('.').pop()]||''});
+  let page;
+  try{page=JSON.parse(new TextDecoder().decode(await open('page/'+v)))}
+  catch(e){return say(String(e.message)==='404'||e.name==='OperationError'?'このリンクではひらけません。受け取ったリンクかQRコードから、もう一度ひらいてください。':'読み込めませんでした。電波のよいところで、もう一度ひらいてください。')}
+  const PRE=window.__PRE={};let n=0;
+  await Promise.all(page.pre.map(async p=>{try{PRE[p]=URL.createObjectURL(await blob(p))}catch(e){}say('読み込んでいます '+Math.round(++n/page.pre.length*100)+'%')}));
+  window.fetch=async(u,o)=>{const s=typeof u==='string'||u instanceof URL?String(u):u&&u.url;let p=null;
+    try{const a=new URL(s,location.href).href;if(a.startsWith(BASE))p=decodeURIComponent(a.slice(BASE.length).split(/[?#]/)[0])}catch(e){}
+    if(!p||!/^(cg|people|assets)\//.test(p))return raw(u,o);
+    try{const b=await blob(p);return new Response(b,{headers:{'Content-Type':b.type}})}catch(e){return new Response('',{status:404})}};
+  document.open();document.write(page.html);document.close();
+})();
+</script></body></html>
