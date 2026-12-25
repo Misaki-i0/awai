@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>桶狭間合戦絵巻 — 織田信長の一日｜自叙伝</title>
+<meta name="description" content="永禄三年五月十九日、桶狭間。織田信長が自ら語る、一続きの合戦絵巻。巻き進めて読み、雨が上がったら号令をかける。">
+<meta name="theme-color" content="#0b0a09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Old+Mincho:wght@400;600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+/* 一続きの合戦絵巻。漆の卓の上に巻物をひらき、右から左へ巻き進める（スクロール・なぞる・矢印キー）。
+   絵と絵は金雲でつながり、詞書（ことばがき）は絵の手前の紙に縦書きで書く。 */
+:root{
+  --washi:#ebe1c9; --sumi:#1d1a16; --sumi2:#4a4338; --shu:#b3301f; --kin:#c49a4a;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --fude:"Yuji Boku","Zen Old Mincho",serif;
+  --gothic:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+  --mx:max(26px,3vw); --my:max(56px,8vh);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#070605 url(okehazama/01.webp) center/cover no-repeat;color:var(--washi);font-family:var(--gothic);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--kin);outline-offset:4px}
+
+/* 上の帯 */
+#top{position:fixed;left:var(--mx);right:var(--mx);top:0;height:var(--my);display:flex;align-items:center;gap:16px;z-index:5}
+#brand{display:flex;align-items:center;gap:12px;font-family:var(--mincho);font-size:.78rem;letter-spacing:.28em;color:#cbbf9f}
+#brand i{display:grid;place-items:center;width:30px;height:30px;background:var(--shu);color:#f5e7cc;font-style:normal;font-family:var(--fude);font-size:.6rem;line-height:1.05;letter-spacing:0;text-align:center;border-radius:3px}
+#koku{margin-left:18px;padding-left:16px;border-left:1px solid rgba(196,154,74,.4);font-family:var(--mincho);font-size:.95rem;letter-spacing:.2em;color:#e9d9b0;opacity:0;transition:opacity .8s;white-space:nowrap}
+#koku small{margin-left:10px;font-size:.66rem;letter-spacing:.16em;color:#a99c80}
+body.live #koku{opacity:1}
+#home{margin-left:auto;display:none;align-items:center;gap:10px;padding:8px 14px;border:1px solid rgba(196,154,74,.55);font-family:var(--mincho);font-size:.78rem;letter-spacing:.22em;color:#e8d9b5}
+#home.on{display:inline-flex}
+#mute{width:42px;height:42px;display:grid;place-items:center;opacity:.65}
+#home:not(.on)+#mute{margin-left:auto}
+#mute i{display:flex;gap:3px;align-items:center;height:14px}
+#mute i b{display:block;width:1.5px;background:#e8dcc0}
+#mute i b:nth-child(1){height:40%}#mute i b:nth-child(2){height:100%}#mute i b:nth-child(3){height:70%}#mute i b:nth-child(4){height:30%}
+#mute.off i b{height:15%!important}
+
+/* 巻物（軸・表紙・料紙・卓は Blender） */
+#scroll{position:fixed;left:var(--mx);right:var(--mx);top:calc(var(--my) + 1vh);bottom:calc(var(--my) + 1vh);--ph:600px;--rl:54px;--rr:63px}
+#win{position:absolute;top:0;bottom:0;left:calc(var(--lx,0px) + var(--rl) * .5);right:calc(var(--rx,0px) + var(--rr) * .5);overflow:hidden;background:#d9cfb7;box-shadow:0 26px 50px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+#win::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 30px 0 30px -20px rgba(40,28,10,.5),inset -30px 0 30px -20px rgba(40,28,10,.5)}
+#strip{position:absolute;top:0;bottom:0;right:0;will-change:transform;background:url(okehazama/02.webp) repeat-x right top;background-size:auto 100%}
+.roll{position:absolute;top:0;bottom:0;z-index:3;background-repeat:repeat-y;background-size:100% auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55))}
+.roll img{position:absolute;left:0;width:100%;height:auto;display:block}
+.roll .t{bottom:100%}.roll .b{top:100%}
+#rollL{left:var(--lx,0px);width:var(--rl);background-image:url(okehazama/03.webp)}
+#rollR{right:var(--rx,0px);width:var(--rr);background-image:url(okehazama/04.webp)}
+#closed{position:absolute;left:50%;top:-4%;height:calc(var(--ph) * .8);transform:translateX(-50%);z-index:4;transition:opacity .5s;filter:drop-shadow(0 26px 26px rgba(0,0,0,.6))}
+#closed img{height:100%;width:auto;display:block}
+#daisen{position:absolute;left:50%;top:24.5%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:var(--fude);font-size:calc(var(--ph) * .032);letter-spacing:.2em;color:#1d1a16;white-space:nowrap}
+#scroll.closed #win,#scroll.closed .roll{visibility:hidden}
+#scroll:not(.closed) #closed{opacity:0;pointer-events:none}
+
+/* 絵巻の中身（右からの位置で並べる） */
+.it{position:absolute;top:0;height:100%}
+.pic{top:2.5%;height:95%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.pic img{height:100%;width:auto;display:block}
+.kumo{position:absolute;pointer-events:none;z-index:2}
+.cap{position:absolute;z-index:3;bottom:1.2%;font-size:calc(var(--ph) * .014);letter-spacing:.12em;color:rgba(60,48,30,.6);white-space:nowrap;transform:translateX(50%)}
+/* 詞書：縦書き */
+.kt{z-index:3;padding:calc(var(--ph) * .075) 0;writing-mode:vertical-rl;color:var(--sumi)}
+.kt .k{font-family:var(--mincho);font-weight:700;font-size:calc(var(--ph) * .036);letter-spacing:.2em;color:var(--shu);margin-left:.7em}
+.kt .k small{font-weight:400;font-size:.46em;letter-spacing:.16em;color:var(--sumi2);margin-right:1em}
+.kt h2{margin:0 0 0 .7em;font-family:var(--mincho);font-weight:700;font-size:calc(var(--ph) * .031);line-height:1.7;letter-spacing:.08em}
+.kt p{margin:0 0 0 .9em;font-family:var(--mincho);font-weight:400;font-size:calc(var(--ph) * .0235);line-height:2.05;letter-spacing:.06em;color:#2c2721}
+.kt p.q{font-weight:600;color:#3a2a1c}
+.kt h1{margin:0 0 0 .4em;font-family:var(--fude);font-weight:400;font-size:calc(var(--ph) * .085);letter-spacing:.14em;line-height:1.1}
+.kt .d{font-family:var(--mincho);font-size:calc(var(--ph) * .024);letter-spacing:.32em;color:var(--shu);margin-left:1.2em}
+.kt .seal{display:inline-grid;place-items:center;writing-mode:horizontal-tb;margin:.4em 0 0;width:3.1em;height:3.8em;border:2px solid #a8321f;border-radius:50%/45%;color:#a8321f;font-family:var(--fude);font-size:calc(var(--ph) * .018);line-height:1.05;text-align:center;mix-blend-mode:multiply}
+.kt .how{font-family:var(--gothic);font-size:calc(var(--ph) * .017);letter-spacing:.2em;color:var(--sumi2);margin-left:1.4em}
+/* 紺紙金泥（義元左文字の銘） */
+.konshi{top:8%;height:84%;background:linear-gradient(#1b2340,#141a33);box-shadow:inset 0 0 0 2px rgba(196,154,74,.5),0 10px 24px rgba(0,0,0,.35);padding:calc(var(--ph) * .05) calc(var(--ph) * .045);writing-mode:vertical-rl;color:#e2bd6e;font-family:var(--mincho);font-weight:600;font-size:calc(var(--ph) * .03);letter-spacing:.36em}
+.konshi span{display:block;margin-left:1.4em}
+.konshi small{font-family:var(--gothic);font-weight:400;font-size:.5em;letter-spacing:.2em;color:#b5a983}
+/* 敦盛の一節（絵の上に縦書きで浮かぶ） */
+.atsu{position:absolute;z-index:3;top:8%;height:70%;display:flex;flex-direction:row-reverse;gap:.6em;font-family:var(--mincho);font-weight:700;font-size:calc(var(--ph) * .036);letter-spacing:.24em;color:#1d1a16;text-shadow:0 0 12px rgba(236,226,200,1),0 0 4px rgba(236,226,200,1)}
+.atsu span{writing-mode:vertical-rl;opacity:0;transition:opacity 1.2s,filter 1.2s;filter:blur(2px)}
+.atsu span.on{opacity:1;filter:none}
+.atsu span:first-child{color:var(--shu)}
+/* 比べる地図 */
+.cmp svg{height:100%;width:100%;display:block}
+/* 号令 */
+.gorei{position:absolute;z-index:5;top:50%;transform:translate(50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .8s}
+.gorei.on{opacity:1;pointer-events:auto}
+.gorei button{display:grid;place-items:center;width:calc(var(--ph) * .17);height:calc(var(--ph) * .17);border-radius:50%;background:var(--shu);color:#f7e9cc;font-family:var(--fude);font-size:calc(var(--ph) * .05);box-shadow:0 0 0 6px rgba(179,48,31,.18),0 14px 30px rgba(0,0,0,.35);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 16px rgba(179,48,31,.06),0 14px 30px rgba(0,0,0,.35)}}
+.gorei p{margin:0;font-family:var(--mincho);font-size:calc(var(--ph) * .022);letter-spacing:.16em;color:#1d1a16;background:rgba(236,226,200,.9);padding:6px 12px;white-space:nowrap}
+#shout{position:fixed;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;font-family:var(--fude);font-size:clamp(2.4rem,10vh,7rem);white-space:nowrap;letter-spacing:.14em;color:#f4e8cc;text-shadow:0 0 50px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6);opacity:0;transition:opacity .3s;writing-mode:vertical-rl}
+#shout.on{opacity:1}
+.cnt{position:absolute;z-index:3;top:6%;transform:translateX(50%);font-family:var(--mincho);text-align:center;color:#1d1a16;text-shadow:0 0 10px rgba(236,226,200,1)}
+.cnt b{display:block;font-size:calc(var(--ph) * .075);font-weight:700;color:var(--shu);font-variant-numeric:tabular-nums;line-height:1}
+.cnt small{font-size:calc(var(--ph) * .018);letter-spacing:.2em}
+/* 終わり */
+.endk ul{margin:0 0 0 1.2em;padding:0;list-style:none;font-family:var(--gothic);font-size:calc(var(--ph) * .0175);line-height:1.95;letter-spacing:.04em;color:#3a342b}
+.endk ul li{margin-left:.7em}
+.endk h3{margin:0 0 0 .8em;font-family:var(--gothic);font-size:calc(var(--ph) * .018);letter-spacing:.3em;color:var(--shu);font-weight:500}
+.endb{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.endb button{padding:11px 18px;border:1px solid rgba(29,26,22,.5);font-family:var(--mincho);font-size:.86rem;letter-spacing:.2em;color:#1d1a16;white-space:nowrap}
+.endb button.main{background:var(--shu);border-color:var(--shu);color:#f6e8cc}
+#toHome{display:none}#toHome.on{display:block}
+
+/* 下の帯 */
+#bar{position:fixed;left:var(--mx);right:var(--mx);bottom:0;height:var(--my);display:flex;align-items:center;gap:16px;opacity:0;transition:opacity 1s;z-index:5}
+body.live #bar{opacity:1}
+#auto{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(196,154,74,.45);font-family:var(--mincho);font-size:.74rem;letter-spacing:.2em;color:#e8dcc0;white-space:nowrap}
+#auto.on{background:rgba(196,154,74,.18)}
+#track{position:relative;flex:1;height:22px;cursor:pointer}
+#track::before{content:"";position:absolute;left:0;right:0;top:10px;height:1px;background:rgba(232,220,192,.2)}
+#track i{position:absolute;right:0;top:9px;height:3px;background:var(--kin);width:0}
+#track b{position:absolute;top:6px;width:1px;height:10px;background:rgba(232,220,192,.35)}
+#hint{font-size:.64rem;letter-spacing:.2em;color:#a99c80;white-space:nowrap}
+
+/* 始まり */
+#loader{position:fixed;left:50%;bottom:calc(var(--my) * .35 + 1vh);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;color:#e8dcc0;transition:opacity 1s;text-align:center}
+#loader[hidden]{display:none}
+#loader.gone{opacity:0;pointer-events:none}
+#loader .sub{margin:0;font-family:var(--mincho);font-size:.9rem;line-height:1.9;letter-spacing:.1em;color:#dccfae;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#prog{width:220px}
+#progBar{height:1px;background:rgba(232,220,192,.2);position:relative;overflow:hidden}
+#progBar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--kin);transition:width .4s}
+#progTxt{display:flex;justify-content:space-between;margin-top:6px;font-size:.6rem;letter-spacing:.18em;color:#a89c80}
+#begin{display:inline-flex;align-items:center;gap:14px;padding:8px 20px 8px 8px;border:1px solid rgba(196,154,74,.6);background:rgba(10,8,6,.55);font-family:var(--mincho);font-size:.95rem;letter-spacing:.45em;color:#f0e3c3}
+#begin b{display:grid;place-items:center;width:40px;height:40px;background:var(--shu);color:#f6e8cc;font-family:var(--fude);font-weight:400;font-size:1.05rem;letter-spacing:0;border-radius:3px}
+#begin:disabled{opacity:.3;cursor:default}
+#loader .how{font-size:.6rem;letter-spacing:.14em;color:#9c907a}
+
+@media (max-aspect-ratio:1/1){
+  :root{--mx:10px;--my:54px}
+  #scroll{top:calc(var(--my) + 7vh);bottom:calc(var(--my) + 12vh)}
+  #closed{height:calc(var(--ph) * .66)}
+  #brand span,#koku small,#hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .gorei button{animation:none} }
+</style>
+</head>
+<body>
+<header id="top">
+  <div id="brand"><i>桶狭<br>間</i><span>織田信長 一代記　桶狭間合戦絵巻</span></div>
+  <div id="koku" aria-live="polite"></div>
+  <button id="home" type="button">‹　一代記へ戻る</button>
+  <button id="mute" type="button" aria-label="音を消す"><i><b></b><b></b><b></b><b></b></i></button>
+</header>
+
+<div id="scroll" class="closed">
+  <div id="win"><div id="strip"></div></div>
+  <div id="rollL" class="roll"><img class="t" src="okehazama/05.webp" alt=""><img class="b" src="okehazama/06.webp" alt=""></div>
+  <div id="rollR" class="roll"><img class="t" src="okehazama/07.webp" alt=""><img class="b" src="okehazama/08.webp" alt=""></div>
+  <div id="closed"><img src="okehazama/09.webp" alt="閉じた巻物"><div id="daisen">桶狭間合戦絵巻</div></div>
+</div>
+<div id="shout" aria-hidden="true">すわ、かかれ</div>
+
+<nav id="bar"><button id="auto" type="button" aria-pressed="false">▶ 自動で巻く</button><div id="track" aria-label="巻き進み"><i></i></div><span id="hint">スクロール・なぞる・← → で巻き進む</span></nav>
+
+<div id="loader">
+  <p class="sub">二十七歳の余は、四万五千と号する今川の大軍に向かっていった。<br>その一日を、余の手勢に加わって見届けよ。音が出る。</p>
+  <div id="prog"><div id="progBar"><i></i></div><div id="progTxt"><span id="progName">支度中</span><span id="progPct">0%</span></div></div>
+  <button id="begin" type="button" disabled><b>出陣</b>巻物をひらく</button>
+  <div class="how">スクロール・なぞる・矢印キーで、右から左へ巻き進む。</div>
+</div>
+
+<script>window.EMAKI_IMG={"s01": "okehazama/10.jpg", "s02": "okehazama/11.jpg", "s03": "okehazama/12.jpg", "s04": "okehazama/13.jpg", "s05": "okehazama/14.jpg", "s06": "okehazama/15.jpg", "s07": "okehazama/16.jpg", "s08": "okehazama/17.jpg", "s09": "okehazama/18.jpg", "s10": "okehazama/19.jpg", "s11": "okehazama/20.jpg"};</script>
+<script>
+/* 桶狭間合戦絵巻 — 一続きの絵巻を、右から左へ巻き進めて読む。
+   絵（合戦図屏風の画風・AI生成）と詞書（縦書き）を交互に並べ、金雲でつなぐ。
+   見せ場：敦盛の一節が浮かぶ／語り継がれた道筋と『信長公記』の道筋を描き比べる／急雨で巻物が止まり、号令を押すと突撃／義元を囲む騎馬が減る。 */
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed = 1560519; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; const R = (a, b) => a + (b - a) * rnd();
+
+/* ---------- 物語（右から順に） ---------- */
+const CAP = '想像図（合戦図屏風の画風にならい AI で描いたもの）';
+const STORY = [
+  { t: 'kt', cls: 'title', html: `<div class="d">永禄三年五月十九日　尾張国</div><h1>桶狭間合戦絵巻</h1><p>織田信長が自ら語る、ある一日。</p><p class="how">← の方へ巻き進める</p><span class="seal">天下<br>布武</span>`, koku: ['永禄三年', '一五六〇年'], mix: { wind: .05, drone: .06 } },
+  { t: 'kt', koku: ['永禄三年', '一五六〇年　五月'], mix: { wind: .06, drone: .06 }, html: `
+    <h2>今川義元が、尾張に攻め入ってきた。</h2>
+    <p>義元は駿河・遠江・三河の三つの国を治める大名だった。余は二十七歳。父から継いだ尾張でさえ、まだ一つにまとめきれていなかった。</p>
+    <p>『信長公記』は、今川の軍勢を四万五千と記している。実際はもっと少なかったとも言われる。余の手勢は、二千に足りなかった。</p>` },
+  { t: 'map', cap: '駿府から尾張へ。今川の領国は朱（地形は簡略化した図）' },
+  { t: 'pic', src: 's01', cap: '東海道を西へ進む今川の大軍　' + CAP },
+  { t: 'kt', koku: ['亥の刻', '五月十八日の夜　清洲城'], mix: { wind: .03, drone: .08 }, html: `
+    <h2>前の晩、今川方は大高の城に兵糧を運び入れた。</h2>
+    <p>明日の朝には、鷲津と丸根の砦が攻められる。その知らせが届いても、余は軍議を開かなかった。世間話だけをして、家老たちを帰した。</p>
+    <p class="q">「運が尽きるときは、知恵の鏡も曇るものだ」</p>
+    <p>帰っていく家老たちはそう言って余をあざ笑った、と『信長公記』は書いている。</p>` },
+  { t: 'pic', src: 's02', cap: '清洲城の夜　' + CAP },
+  { t: 'kt', koku: ['夜明け', '五月十九日　清洲城'], mix: { wind: .03, drone: .1 }, html: `
+    <h2>鷲津と丸根が攻められていると、知らせが来た。</h2>
+    <p>余は起きて、幸若舞『敦盛』を舞った。</p>` },
+  { t: 'pic', src: 's03', atsu: ['人間五十年', '下天の内を', 'くらぶれば', '夢幻の', '如くなり', '一度生を得て', '滅せぬ者の', 'あるべきか'], cap: '敦盛を舞う　' + CAP },
+  { t: 'kt', koku: ['出陣', '清洲城の門'], mix: { wind: .1, drone: .08 }, sound: 'horagai', html: `
+    <h2 class="q">「法螺貝を吹け。具足をよこせ」</h2>
+    <p>鎧を着け、立ったまま湯漬けをかき込み、兜をかぶって馬に乗った。ついて来たのは、小姓たち五騎だけだった。</p>` },
+  { t: 'pic', src: 's04', cap: '主従六騎で城を出る　' + CAP },
+  { t: 'kt', koku: ['辰の刻', '朝八時ごろ　熱田'], mix: { wind: .16, drone: .06 }, html: `
+    <h2>三里の道を一気に駆けて、熱田に着いた。</h2>
+    <p>源大夫殿の宮の前から東を見ると、煙が二筋上がっていた。鷲津も丸根も、もう落ちたのだと思った。</p>
+    <p>浜沿いの道は潮が満ちていて通れない。余は上の道を駆け、丹下の砦を経て善照寺の砦に入った。あとから追いついてきた兵が、ここでそろった。</p>` },
+  { t: 'pic', src: 's05', cap: '熱田から東の煙を見る　' + CAP },
+  { t: 'kt', koku: ['午の刻', '正午ごろ　桶狭間山'], mix: { wind: .12, drone: .08 }, html: `
+    <h2>義元は勝ち戦に満足して、謡を三番うたわせていた。</h2>
+    <p>鷲津と丸根を落とし、これ以上のことはないと喜んでいたという。そのころ余の家臣、佐々隼人正と千秋四郎が三百ほどで打ちかかり、五十騎ほどが討ち死にした。</p>
+    <p class="q">「わが矛先には、天魔鬼神もかなうまい」</p>
+    <p>義元はそう言って、また謡をうたわせた。</p>` },
+  { t: 'pic', src: 's06', cap: '桶狭間山の今川本陣　' + CAP },
+  { t: 'kt', koku: ['午の刻すぎ', '中島の砦'], mix: { wind: .22, drone: .1, drum: .35, gap: 2.4 }, html: `
+    <h2>余は、さらに前の中島の砦へ移ろうとした。</h2>
+    <p>中島への道は両側が深い田で、一騎ずつしか通れない。こちらの少なさが敵から丸見えになると、家老たちは馬の轡にすがって止めた。余は振り切って中島へ移り、兵に言った。</p>
+    <p class="q">「敵は夜通し歩き、兵糧を運び、砦攻めで疲れきっている。こちらは新手だ。小勢だからといって大敵を恐れるな。運は天にある」</p>` },
+  { t: 'pic', src: 's07', cap: '深田の一本道を進む　' + CAP },
+  { t: 'kt', koku: ['語り継がれた話と記録', '戦場の上から'], mix: { wind: .1, drone: .12, drum: .25, gap: 2.6 }, html: `
+    <h2>後の世では、余は山の裏を回って義元を奇襲した、と語られてきた。</h2>
+    <p>この話は、江戸時代の初めに小瀬甫庵が書いた『信長記』に出てきて、明治の陸軍がまとめた戦史で広まった。</p>
+    <p>だが、余の家臣だった太田牛一の『信長公記』に、回り道の話は出てこない。中島から打って出て、山ぎわまで寄せたと書いてある。北西を向いていた今川の陣の、真正面である。</p>` },
+  { t: 'cmp', cap: '朱の点線＝語り継がれた道筋／墨の線＝『信長公記』の道筋（位置は簡略化した図）' },
+  { t: 'kt', koku: ['未の刻の前', '桶狭間山のふもと'], mix: { wind: .3, drone: .06, rain: .5, rumble: .2 }, sound: 'thunder', html: `
+    <h2>山ぎわまで寄せたとき、急に雨が降り出した。</h2>
+    <p>石や氷を投げつけるような雨は、今川勢の顔に打ちつけ、余の兵には背中から降った。沓掛の峠の松のもとでは、二抱えも三抱えもある楠が東へ倒れた。熱田の神の軍勢か、と皆が言った。</p>` },
+  { t: 'pic', src: 's08', rain: true, gate: true, cap: '急雨と倒れる楠　' + CAP },
+  { t: 'kt', after: true, koku: ['未の刻', '昼二時ごろ　桶狭間山'], mix: { wind: .15, drone: .12, drum: 1, gap: .55 }, html: `
+    <h2>空が晴れるのを見て、余は槍を取り、叫んだ。</h2>
+    <p class="q">「すわ、かかれ、かかれ」</p>
+    <p>黒い煙を立てて掛かっていくと、今川勢は水をまいたように崩れた。弓も槍も鉄砲も、のぼりも指物も捨てて逃げ散り、義元の塗輿まで捨てられていた。</p>` },
+  { t: 'pic', src: 's09', cap: '号令と突撃　' + CAP },
+  { t: 'kt', koku: ['未の刻すぎ', '桶狭間'], mix: { wind: .12, drone: .12, drum: .6, gap: .9 }, html: `
+    <h2>義元を三百騎ほどが丸く囲んで退いていく。</h2>
+    <p>二度、三度、四度、五度と引き返して戦ううちに、まわりは五十騎ほどに減った。</p>
+    <p>服部小平太が義元に打ちかかったが、膝を斬られて倒れた。続いて毛利新介が義元を斬り伏せ、首を取った。義元は四十二歳だった。</p>` },
+  { t: 'pic', src: 's10', count: true, cap: '義元の最期　' + CAP },
+  { t: 'kt', koku: ['義元左文字', '戦のあと'], mix: { drone: .12, wind: .04 }, html: `
+    <h2>義元が持っていた太刀を、余は自分のものにした。</h2>
+    <p>のちに茎（なかご）に、討ち取った日と義元の名を金で刻ませた。「義元左文字」と呼ばれるその太刀は、いまも京都の建勲神社にある。</p>` },
+  { t: 'konshi', html: `<span>永禄三年五月十九日</span><span>義元討捕刻彼所持刀</span><span>織田尾張守信長</span><small>茎の金象嵌（表と裏）</small>` },
+  { t: 'kt', koku: ['酉の刻', '夕方　清洲への道'], mix: { wind: .12, drone: .12 }, html: `
+    <h2>余は、日のあるうちに清洲へ帰った。</h2>
+    <p>今川の先鋒にいた松平元康は、これを機に今川から離れた。のちの徳川家康である。二年後、余は家康と手を結び、この同盟は余が死ぬまで続いた。</p>` },
+  { t: 'pic', src: 's11', cap: '清洲へ帰る　' + CAP },
+  { t: 'kt', cls: 'endk', koku: ['人間五十年', ''], mix: { drone: .1 }, html: `
+    <h1>人間五十年</h1>
+    <p>この日、余は二十七歳だった。それから二十二年ののち、余は京の本能寺で死んだ。数えで四十九だった。</p>
+    <h3>出典</h3>
+    <ul><li>太田牛一『信長公記』首巻。出来事・時刻・言葉は主にこれによる（現代語に直している）</li>
+    <li>迂回奇襲の話は、小瀬甫庵『信長記』（江戸初期）と、明治の陸軍参謀本部『日本戦史 桶狭間役』で広まった</li>
+    <li>「義元左文字」の銘は、建勲神社（京都）所蔵の太刀による</li></ul>
+    <h3>この絵巻について</h3>
+    <ul><li>非公式の自叙伝。信長の一人称で語るが、言葉は史料をもとにした再構成</li>
+    <li>絵は、長篠合戦図屏風の画風にならって AI（ChatGPT の画像生成）で描いた想像図。旗・鎧・人数・地形などの細部は史料どおりではない</li>
+    <li>地図は分かりやすくした略図。軸・表紙・料紙・卓は Blender で描き、音は合成した</li>
+    <li>「天下布武」の印は印文をまねたもので、実物の印影ではない</li></ul>` },
+  { t: 'endb' },
+];
+
+/* ---------- 東海の略図（絵巻の画風で描く） ---------- */
+const LON0 = 136.2, LON1 = 139.12, LAT0 = 35.55, LAT1 = 34.25, MW = 1840, MH = 1000;
+const mx = lon => (lon - LON0) / (LON1 - LON0) * MW, my = lat => (LAT0 - lat) / (LAT0 - LAT1) * MH;
+const COAST = [[136.25, 34.5], [136.55, 34.58], [136.62, 34.75], [136.66, 34.95], [136.76, 35.05], [136.86, 35.08], [136.91, 35.06], [136.93, 34.99], [136.88, 34.9], [136.85, 34.78], [136.9, 34.71], [136.97, 34.69], [137.0, 34.78], [136.97, 34.9], [137.03, 34.9], [137.08, 34.83], [137.15, 34.8], [137.22, 34.82], [137.33, 34.78], [137.3, 34.7], [137.15, 34.66], [137.02, 34.6], [137.12, 34.6], [137.3, 34.65], [137.5, 34.68], [137.6, 34.68], [137.8, 34.66], [138.0, 34.64], [138.22, 34.6], [138.26, 34.72], [138.33, 34.86], [138.41, 34.97], [138.56, 35.06], [138.71, 35.11], [138.8, 35.0], [138.85, 34.8], [138.86, 34.62], [138.96, 34.6], [139.05, 34.66]];
+function drawMap() {
+  const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH; const x = cv.getContext('2d');
+  x.fillStyle = '#a9bcb8'; x.fillRect(0, 0, MW, MH);                          // 海：淡い群青
+  const g0 = x.createLinearGradient(0, 0, 0, MH); g0.addColorStop(0, 'rgba(255,255,255,0)'); g0.addColorStop(1, 'rgba(60,90,100,.25)'); x.fillStyle = g0; x.fillRect(0, 0, MW, MH);
+  const land = new Path2D(); land.moveTo(-10, -10); for (const [lo, la] of COAST) land.lineTo(mx(lo), my(la)); land.lineTo(MW + 10, my(34.7)); land.lineTo(MW + 10, -10); land.closePath();
+  x.fillStyle = '#e6dbc0'; x.fill(land);
+  x.save(); x.clip(land);
+  for (let i = 0; i < 46; i++) { const px = R(0, MW), py = R(0, my(35.1)), r = R(30, 90); const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(110,140,90,.35)'); g.addColorStop(1, 'rgba(110,140,90,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r * 1.6, r, 0, 0, 6.3); x.fill(); }
+  x.fillStyle = 'rgba(190,60,40,.2)'; x.fillRect(mx(137.04), 0, MW, MH);
+  x.restore();
+  x.strokeStyle = 'rgba(29,26,22,.85)'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); COAST.forEach(([lo, la], i) => i ? x.lineTo(mx(lo), my(la)) : x.moveTo(mx(lo), my(la))); x.stroke();
+  const label = (t, lo, la, size, col) => { x.font = `700 ${size}px "Zen Old Mincho", serif`; x.fillStyle = col || '#2a2620'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.split('').join(' '), mx(lo), my(la)); };
+  label('美濃', 136.75, 35.45, 46); label('尾張', 136.95, 35.33, 52); label('三河', 137.42, 35.0, 52, '#8a2c1c'); label('遠江', 137.9, 34.86, 52, '#8a2c1c'); label('駿河', 138.48, 35.25, 52, '#8a2c1c');
+  const castle = (t, lo, la, col, sub) => { const px = mx(lo), py = my(la); x.fillStyle = col; x.fillRect(px - 9, py - 9, 18, 18); x.font = '600 30px "Zen Old Mincho", serif'; x.textAlign = 'left'; x.fillText(t, px + 16, py + 1); if (sub) { x.font = '400 20px "Zen Kaku Gothic New", sans-serif'; x.fillStyle = 'rgba(40,36,30,.8)'; x.fillText(sub, px + 16, py + 30); } };
+  castle('清洲', 136.84, 35.21, '#1c1a17', '織田の城'); castle('駿府', 138.38, 34.98, '#a8321f', '今川の本拠'); castle('岡崎', 137.17, 34.95, '#a8321f');
+  /* 今川の進軍：駿府から尾張へ（朱の太い筆） */
+  const route = [[138.38, 34.98], [138.05, 34.83], [137.7, 34.76], [137.4, 34.84], [137.17, 34.95], [137.03, 35.06]].map(([lo, la]) => [mx(lo), my(la)]);
+  x.strokeStyle = 'rgba(168,50,31,.9)'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); route.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke();
+  const [ax, ay] = route[route.length - 1], [bx, by] = route[route.length - 2], a = Math.atan2(ay - by, ax - bx);
+  x.fillStyle = 'rgba(168,50,31,.95)'; x.beginPath(); x.moveTo(ax + Math.cos(a) * 34, ay + Math.sin(a) * 34); x.lineTo(ax + Math.cos(a + 2.4) * 30, ay + Math.sin(a + 2.4) * 30); x.lineTo(ax + Math.cos(a - 2.4) * 30, ay + Math.sin(a - 2.4) * 30); x.fill();
+  x.fillStyle = '#a8321f'; x.beginPath(); x.arc(mx(136.99), my(35.07), 12, 0, 6.3); x.fill();
+  x.font = '700 38px "Zen Old Mincho", serif'; x.textAlign = 'right'; x.fillText('桶狭間', mx(136.99) - 22, my(35.07) + 46);
+  /* 兵の数の差：朱の点 45 個（千人ずつ）と、墨の点 2 個 */
+  x.font = '600 24px "Zen Old Mincho", serif'; x.textAlign = 'left'; x.fillStyle = '#7d2414';
+  const ox = mx(137.55), oy = my(35.4);
+  for (let i = 0; i < 45; i++) { x.beginPath(); x.arc(ox + (i % 15) * 26, oy + Math.floor(i / 15) * 26, 8, 0, 6.3); x.fill(); }
+  x.fillText('今川　号四万五千（一点＝千人）', ox, oy + 96);
+  x.fillStyle = '#1c1a17'; const qx = mx(136.6), qy = my(35.4);
+  for (let i = 0; i < 2; i++) { x.beginPath(); x.arc(qx + i * 26, qy, 8, 0, 6.3); x.fill(); }
+  x.fillText('織田　二千に足らず', qx, qy + 44);
+  return cv.toDataURL('image/jpeg', .9);
+}
+
+/* ---------- 比べる地図（SVG） ---------- */
+function cmpSVG() {
+  const X = x => ((x + 330) / 660 * 1000).toFixed(1), Y = z => ((z + 210) / 440 * 700).toFixed(1);
+  const hills = [[150, 120, 75, 1], [255, -55, 120, .8], [70, 235, 105, .7], [40, -150, 100, .75], [-120, -92, 34, .5], [-172, 142, 34, .5], [-120, 162, 34, .5], [-228, 172, 40, .5], [330, 160, 130, .8]];
+  const path = pts => 'M' + pts.map(p => X(p[0]) + ' ' + Y(p[1])).join(' L');
+  const A = [[-120, -92], [-60, -150], [40, -150], [118, -78], [172, 8], [168, 84], [154, 108]], B = [[-80, -30], [-20, 12], [44, 52], [96, 84], [136, 108]];
+  const fort = (x, z, t, col, big) => `<g><rect x="${X(x) - 9}" y="${Y(z) - 9}" width="18" height="18" fill="${col}"/><text x="${+X(x) + 16}" y="${Y(z)}" font-size="${big ? 30 : 22}" fill="${col}" font-family="Zen Old Mincho" font-weight="700" dominant-baseline="middle">${t}</text></g>`;
+  return `<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="bl"><feGaussianBlur stdDeviation="14"/></filter>
+  <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d1a16"/></marker>
+  <marker id="ahr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a8321f"/></marker></defs>
+  <rect x="0" y="0" width="${X(-260)}" height="700" fill="#a9bcb8" opacity=".55" filter="url(#bl)"/>
+  ${hills.map(h => `<ellipse cx="${X(h[0])}" cy="${Y(h[1])}" rx="${h[2] * 1.7}" ry="${h[2] * 1.2}" fill="#7f9a68" opacity="${.28 * h[3]}" filter="url(#bl)"/><ellipse cx="${X(h[0])}" cy="${Y(h[1])}" rx="${h[2] * .9}" ry="${h[2] * .62}" fill="#6d8a58" opacity="${.3 * h[3]}" filter="url(#bl)"/>`).join('')}
+  <circle cx="${X(150)}" cy="${Y(120)}" r="26" fill="none" stroke="#a8321f" stroke-width="3" stroke-dasharray="4 4"/>
+  ${fort(-120, -92, '善照寺砦', '#1d1a16')}${fort(-80, -30, '中島砦', '#1d1a16')}${fort(-170, -60, '鳴海城', '#a8321f')}${fort(-228, 172, '大高城', '#a8321f')}${fort(-172, 142, '鷲津砦（落ちた）', '#6b625a')}${fort(-120, 162, '丸根砦（落ちた）', '#6b625a')}
+  <text x="${+X(150) + 34}" y="${+Y(120) + 50}" font-size="30" fill="#a8321f" font-family="Zen Old Mincho" font-weight="700">今川義元の本陣（北西を向く）</text>
+  <path id="rA" d="${path(A)}" fill="none" stroke="#a8321f" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16" marker-end="url(#ahr)"/>
+  <path id="rB" d="${path(B)}" fill="none" stroke="#1d1a16" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text id="lA" x="${X(-10)}" y="${Y(-175)}" font-size="26" fill="#a8321f" font-family="Zen Old Mincho" font-weight="700" opacity="0">語り継がれた話：山の裏を回って奇襲</text>
+  <text id="lB" x="${X(-140)}" y="${Y(60)}" font-size="26" fill="#1d1a16" font-family="Zen Old Mincho" font-weight="700" opacity="0">『信長公記』：中島から正面へ</text>
+  <text x="990" y="30" font-size="22" text-anchor="end" fill="#2a2620" font-family="Zen Old Mincho">北 ↑</text>
+  </svg>`;
+}
+
+/* ---------- 金雲（金箔の霞） ---------- */
+function kumoImg(w, h, s) {
+  seed = s; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
+  const p = new Path2D(); const n = 5 + (rnd() * 3 | 0); const cy = h * .5;
+  for (let i = 0; i < n; i++) { const cx = w * (.12 + .76 * i / (n - 1)) + R(-20, 20), rx = w / n * R(.75, 1.05), ry = h * R(.28, .42); p.ellipse(cx, cy + R(-h * .1, h * .1), rx, ry, 0, 0, 6.3); }
+  x.save(); x.clip(p);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#e8c978'); g.addColorStop(.5, '#c99a43'); g.addColorStop(1, '#a9782c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let yy = 0; yy < h; yy += 22) for (let xx = (yy / 22 % 2) * 11; xx < w; xx += 22) { x.fillStyle = `rgba(${R(200, 255) | 0},${R(170, 215) | 0},${R(90, 130) | 0},${R(.08, .28)})`; x.fillRect(xx, yy, 22, 22); }
+  for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,240,190,${R(.1, .4)})`; x.fillRect(R(0, w), R(0, h), R(1, 3), R(1, 2)); }
+  x.restore(); x.strokeStyle = 'rgba(120,80,24,.45)'; x.lineWidth = 1.5; x.stroke(p);
+  return cv.toDataURL('image/png');
+}
+
+/* ---------- 音（すべて合成） ---------- */
+const AU = {
+  ctx: null, muted: false, layers: {}, nextDrum: 0, drum: 0, drumGap: 1,
+  init() {
+    if (this.ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    const c = this.ctx = new A(); this.master = c.createGain(); this.master.gain.value = .9; this.master.connect(c.destination);
+    const comp = c.createDynamicsCompressor(); comp.connect(this.master); this.out = comp;
+    const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
+    const noiseLayer = (type, f, q) => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(comp); s.start(); return { g, fl }; };
+    this.layers.wind = noiseLayer('bandpass', 420, .7); this.layers.rain = noiseLayer('highpass', 1400, .4); this.layers.rumble = noiseLayer('lowpass', 140, .5);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .09; lg.gain.value = 180; lfo.connect(lg); lg.connect(this.layers.wind.fl.frequency); lfo.start();
+    /* 笙の合竹のような持続音 */
+    const dg = c.createGain(); dg.gain.value = 0; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; dg.connect(lp); lp.connect(comp);
+    [440, 493.9, 587.3, 659.3, 880, 987.8].forEach((f, i) => { const o = c.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f * .5; o.detune.value = (i - 2.5) * 3; const g = c.createGain(); g.gain.value = .05; o.connect(g); g.connect(dg); o.start(); });
+    this.layers.drone = { g: dg };
+  },
+  mix(m, sec = 2) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const k of ['wind', 'rain', 'rumble', 'drone']) { const v = (m && m[k]) || 0; this.layers[k].g.gain.cancelScheduledValues(t); this.layers[k].g.gain.setTargetAtTime(v, t, sec / 3); } this.drum = (m && m.drum) || 0; this.drumGap = (m && m.gap) || 1.2; },
+  tick() { if (!this.ctx || !this.drum || this.muted) return; const t = this.ctx.currentTime; if (this.nextDrum < t) this.nextDrum = t + .05; while (this.nextDrum < t + .2) { this.taiko(this.nextDrum, this.drum * (.8 + Math.random() * .3)); this.nextDrum += this.drumGap * (.92 + Math.random() * .16); } },
+  taiko(t, v = 1) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(46, t + .35); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9 * v, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + 1.1); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 1.2);
+    const s = c.createBufferSource(); s.buffer = this.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; const g2 = c.createGain(); g2.gain.setValueAtTime(.35 * v, t); g2.gain.exponentialRampToValueAtTime(.001, t + .08); s.connect(f); f.connect(g2); g2.connect(this.out); s.start(t, Math.random()); s.stop(t + .1); },
+  tsuzumi() { if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime + .01, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + .12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + .6);
+    const s = c.createBufferSource(); s.buffer = this.noise; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g2 = c.createGain(); g2.gain.setValueAtTime(.18, t); g2.gain.exponentialRampToValueAtTime(.001, t + .05); s.connect(f); f.connect(g2); g2.connect(this.out); s.start(t, Math.random()); s.stop(t + .06); },
+  horagai(dur = 3.2, delay = 0) { if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), vib = c.createOscillator(), vg = c.createGain();
+    o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(196, t); o.frequency.linearRampToValueAtTime(220, t + .4); o.frequency.setValueAtTime(220, t + dur * .7); o.frequency.linearRampToValueAtTime(185, t + dur); o2.frequency.value = 110; vib.frequency.value = 5.2; vg.gain.value = 3; vib.connect(vg); vg.connect(o.frequency);
+    f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .35); g.gain.setValueAtTime(.32, t + dur * .75); g.gain.linearRampToValueAtTime(0, t + dur);
+    const g2 = c.createGain(); g2.gain.value = .25; o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(this.out); [o, o2, vib].forEach(x => { x.start(t); x.stop(t + dur + .1); }); },
+  thunder() { if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime, s = c.createBufferSource(); s.buffer = this.noise; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .3); g.gain.exponentialRampToValueAtTime(.001, t + 4); s.loop = true; s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + 4.2); },
+  setMute(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : .9, this.ctx.currentTime, .1); },
+};
+
+/* ---------- 並べる ---------- */
+const SCR = $('#scroll'), WIN = $('#win'), STRIP = $('#strip');
+const EMBED = (location.hash === '#embed' || new URLSearchParams(location.search).has('embed')) && window.parent !== window;
+const IMG = {};                       // src → { url, w, h }
+let PH = 600, stripW = 0, maxPos = 0, pos = 0, target = 0, gateX = Infinity, ordered = false;
+const GAP = () => PH * .06;
+function build() {
+  STRIP.innerHTML = '';
+  STORY.forEach((it, i) => {
+    let el;
+    if (it.t === 'kt' || it.t === 'endb') {
+      el = document.createElement('div'); el.className = 'it kt ' + (it.cls || '');
+      if (it.t === 'endb') { el.className = 'it endb'; el.innerHTML = `<button id="toHome" class="main" type="button">一代記へ戻る（第四章 天下布武）</button><button id="again" type="button">はじめから</button>`; }
+      else el.innerHTML = (it.koku && it.koku[0] && it.cls !== 'title' && it.cls !== 'endk' ? `<div class="k">${it.koku[0]}<small>${it.koku[1] || ''}</small></div>` : '') + it.html;
+    } else if (it.t === 'pic' || it.t === 'map') {
+      el = document.createElement('div'); el.className = 'it pic';
+      const im = new Image(); im.src = it.t === 'map' ? IMG.map.url : IMG[it.src].url; im.alt = it.cap || ''; el.appendChild(im);
+      if (it.atsu) { const a = document.createElement('div'); a.className = 'atsu'; a.innerHTML = it.atsu.map(s => `<span>${s}</span>`).join(''); el.appendChild(a); it.atsuEl = a; }
+    } else if (it.t === 'cmp') { el = document.createElement('div'); el.className = 'it cmp'; el.innerHTML = cmpSVG(); }
+    else if (it.t === 'konshi') { el = document.createElement('div'); el.className = 'it konshi'; el.innerHTML = it.html; }
+    it.el = el; STRIP.appendChild(el);
+  });
+  layout();
+}
+function layout() {
+  PH = WIN.clientHeight; SCR.style.setProperty('--ph', SCR.clientHeight + 'px');
+  let r = PH * .35;                                       // 巻頭の余白
+  STRIP.querySelectorAll('.kumo,.cap,.gorei,.cnt,canvas.rain').forEach(e => e.remove());
+  STORY.forEach((it, i) => {
+    const el = it.el; let w;
+    if (it.t === 'pic' || it.t === 'map') { const m = it.t === 'map' ? IMG.map : IMG[it.src]; w = PH * .95 * m.w / m.h; el.style.width = w + 'px'; }
+    else if (it.t === 'cmp') { w = PH * 1.42; el.style.width = w + 'px'; }
+    else if (it.t === 'konshi') { el.style.width = 'auto'; w = trueWidth(el) + PH * .09; }
+    else if (it.t === 'endb') { el.style.width = 'auto'; w = el.offsetWidth + PH * .1; }
+    else { el.style.width = 'auto'; w = trueWidth(el) + PH * .05; }
+    it.r = r; it.w = w; el.style.right = r + 'px';
+    if (it.t === 'kt' || it.t === 'endb') el.style.width = w + 'px';
+    r += w + GAP();
+    if (it.cap) { const c = document.createElement('div'); c.className = 'cap'; c.textContent = it.cap; c.style.right = (it.r + it.w / 2) + 'px'; STRIP.appendChild(c); }
+    if (it.t === 'pic') {                                  // 絵の両端に金雲をかける
+      [[it.r, 0], [it.r + it.w, 1]].forEach(([x, k], j) => {
+        for (const top of [true, false]) { const im = new Image(); im.className = 'kumo'; im.src = KUMO[(i * 2 + j + (top ? 0 : 1)) % KUMO.length];
+          const kw = PH * R(.55, .8), kh = PH * .17; Object.assign(im.style, { width: kw + 'px', height: kh + 'px', right: (x - kw / 2) + 'px', [top ? 'top' : 'bottom']: (-kh * .5) + 'px' }); STRIP.appendChild(im); }
+      });
+    }
+    if (it.rain) { const cv = document.createElement('canvas'); cv.className = 'rain'; Object.assign(cv.style, { right: it.r + 'px', width: it.w + 'px', top: '0', height: '100%', position: 'absolute', zIndex: 2, pointerEvents: 'none' }); STRIP.appendChild(cv); it.rainEl = cv; }
+    if (it.gate) { gateX = it.r + it.w * .9; const g = document.createElement('div'); g.className = 'gorei'; g.style.right = gateX + 'px';
+      g.innerHTML = `<button type="button" aria-label="号令をかける">かかれ</button><p>雨が上がった。押して、号令をかけよ</p>`; STRIP.appendChild(g); it.goreiEl = g; g.querySelector('button').addEventListener('click', e => { e.stopPropagation(); order(); }); }
+    if (it.count) { const c = document.createElement('div'); c.className = 'cnt'; c.style.right = (it.r + it.w * .82) + 'px'; c.innerHTML = '<b>300</b><small>義元を囲む騎馬</small>'; STRIP.appendChild(c); it.cntEl = c; }
+  });
+  stripW = r + PH * .5; STRIP.style.width = stripW + 'px';
+  maxPos = Math.max(0, stripW - WIN.clientWidth);
+  if (ordered) gateX = Infinity;
+  const tr = $('#track'); tr.querySelectorAll('b').forEach(b => b.remove());
+  STORY.forEach(it => { if (it.t === 'kt' && it.koku && it.koku[0]) { const b = document.createElement('b'); b.style.right = (clamp((it.r - WIN.clientWidth * .3) / maxPos, 0, 1) * 100) + '%'; tr.appendChild(b); } });
+  if ($('#again')) $('#again').onclick = () => { ordered = false; STORY.forEach(it => it.played = false); layout(); target = 0; };
+  if ($('#toHome')) { $('#toHome').classList.toggle('on', EMBED); $('#toHome').onclick = () => goHome('c4'); }
+}
+let KUMO = [];
+/* 縦書きは左へ段がのびるので、中身の左端から実際の幅を測る */
+function trueWidth(el) {
+  const r = el.getBoundingClientRect(); let L = r.left;
+  el.querySelectorAll('*').forEach(c => { const q = c.getBoundingClientRect(); if (q.width && q.left < L) L = q.left; });
+  return Math.ceil(r.right - L);
+}
+
+/* ---------- 巻き進む ---------- */
+let auto = false, lastKt = null;
+const goHome = to => { try { window.parent.postMessage({ type: 'okehazama', action: 'close', to }, '*'); } catch (e) {} };
+function order() {
+  if (ordered) return; ordered = true; gateX = Infinity;
+  const s = $('#shout'); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 1900);
+  AU.horagai(2.4); const c = AU.ctx; if (c) for (let i = 0; i < 7; i++) AU.taiko(c.currentTime + .1 + i * .3, 1);
+  STORY.forEach(it => it.goreiEl && it.goreiEl.classList.remove('on'));
+  const nx = STORY.find(it => it.after); setTimeout(() => { target = limit(nx ? nx.r + nx.w / 2 - WIN.clientWidth / 2 : pos + WIN.clientWidth * .5); }, 700);
+}
+function limit(v) { const cap = ordered ? maxPos : Math.min(maxPos, gateX - WIN.clientWidth * .5); return clamp(v, 0, cap); }
+function update(dt) {
+  if (auto) target = limit(target + dt * Math.max(46, WIN.clientWidth * .045));
+  target = limit(target);
+  pos += (target - pos) * (1 - Math.exp(-dt * 4.2));
+  if (Math.abs(target - pos) < .05) pos = target;
+  STRIP.style.transform = `translate3d(${pos.toFixed(2)}px,0,0)`;
+  $('#track i').style.width = (maxPos ? pos / maxPos * 100 : 0) + '%';
+  const c = pos + WIN.clientWidth / 2;                    // 画面の中央が、帯の右端から何 px か
+  let cur = STORY[0];
+  for (const it of STORY) {
+    const lp = (c - it.r) / it.w;
+    if (it.t === 'kt' && it.r - WIN.clientWidth * .25 <= c) cur = it;
+    if (it.atsuEl && lp > -.6 && lp < 1.6) it.atsuEl.querySelectorAll('span').forEach((s, i) => { const on = lp > -.35 + i * .1; if (on && !s.classList.contains('on')) AU.tsuzumi(); s.classList.toggle('on', on); });
+    if (it.t === 'cmp') { const a = it.el.querySelector('#rA'), b = it.el.querySelector('#rB');
+      if (!it.len) { it.lenA = a.getTotalLength(); it.lenB = b.getTotalLength(); it.len = 1; }
+      const ka = ease((lp + .5) / .55), kb = ease((lp - .2) / .5);
+      a.style.strokeDasharray = ka < 1 ? `2 16` : '2 16'; a.style.opacity = (ka > 0 ? 1 - kb * .6 : 0); a.style.clipPath = `inset(0 ${(1 - ka) * 100}% 0 0)`;
+      a.setAttribute('stroke-dashoffset', 0); b.style.strokeDasharray = it.lenB; b.style.strokeDashoffset = it.lenB * (1 - kb);
+      it.el.querySelector('#lA').setAttribute('opacity', ease(ka * 2 - 1) * (1 - kb * .5)); it.el.querySelector('#lB').setAttribute('opacity', ease(kb * 2 - .8)); }
+    if (it.rainEl) drawRain(it, lp, dt);
+    if (it.goreiEl) it.goreiEl.classList.toggle('on', !ordered && c > gateX - WIN.clientWidth * .35);
+    if (it.after) it.el.style.opacity = ordered ? 1 : 0;
+    if (it.cntEl) it.cntEl.querySelector('b').textContent = Math.round(lerp(300, 50, ease((lp + .1) / .9)));
+    if (it.sound && !it.played && c > it.r + it.w * .3) { it.played = true; it.sound === 'horagai' ? AU.horagai(3) : AU.thunder(); }
+    if (it.sound && c < it.r - WIN.clientWidth * .5) it.played = false;
+  }
+  if (cur !== lastKt) { lastKt = cur; $('#koku').innerHTML = cur.koku ? `${cur.koku[0]}<small>${cur.koku[1] || ''}</small>` : ''; AU.mix(cur.mix, 2.5); }
+}
+/* 雨：西（左）から東（右）へ吹きつける。近づくと強まり、号令の手前で上がる */
+function drawRain(it, lp, dt) {
+  const cv = it.rainEl; if (lp < -.8 || lp > 1.8) { if (cv.width) cv.width = 0; return; }
+  const W = Math.round(it.w * .5), H = Math.round(PH * .5); if (cv.width !== W) { cv.width = W; cv.height = H; it.drops = Array.from({ length: 700 }, () => [Math.random() * W, Math.random() * H, .6 + Math.random() * .8]); }
+  const k = clamp((lp + .7) / .4, 0, 1) * (1 - ease((lp - .55) / .3)) * (ordered ? 0 : 1);
+  const x = cv.getContext('2d'); x.clearRect(0, 0, W, H); if (k <= .01) return;
+  x.strokeStyle = `rgba(70,80,90,${.45 * k})`; x.lineWidth = 1;
+  x.beginPath(); for (const d of it.drops) { d[0] += 90 * dt * d[2]; d[1] += 300 * dt * d[2]; if (d[1] > H) { d[1] -= H; d[0] = Math.random() * W; } if (d[0] > W) d[0] -= W; x.moveTo(d[0], d[1]); x.lineTo(d[0] - 4 * d[2], d[1] - 14 * d[2]); } x.stroke();
+  x.fillStyle = `rgba(40,48,56,${.12 * k})`; x.fillRect(0, 0, W, H);
+}
+
+/* ---------- 開く ---------- */
+const OPEN = { on: false, t: 0, dur: 2.2 };
+function sizeScroll() {
+  const ph = SCR.clientHeight; SCR.style.setProperty('--ph', ph + 'px'); SCR.style.setProperty('--rl', (ph * .09).toFixed(1) + 'px'); SCR.style.setProperty('--rr', (ph * .105).toFixed(1) + 'px');
+  if (OPEN.on || SCR.classList.contains('closed')) placeOpen(OPEN.on ? clamp(OPEN.t, 0, 1) : 0);
+}
+function placeOpen(k) {
+  const W = SCR.clientWidth, ph = SCR.clientHeight, e = 1 - Math.pow(1 - k, 3);
+  SCR.style.setProperty('--lx', ((1 - e) * (W / 2 - ph * .09 * .9)).toFixed(1) + 'px'); SCR.style.setProperty('--rx', ((1 - e) * (W / 2 - ph * .105 * .9)).toFixed(1) + 'px');
+}
+
+/* ---------- 入力 ---------- */
+addEventListener('wheel', e => { if (!ST.live) return; e.preventDefault(); auto = false; setAuto(false); target = limit(target + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY) * (e.deltaMode ? 40 : 1)); }, { passive: false });
+const drag = { on: false, x: 0, y: 0 };
+WIN.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag.on = true; drag.x = e.clientX; drag.y = e.clientY; WIN.setPointerCapture(e.pointerId); setAuto(false); });
+WIN.addEventListener('pointermove', e => { if (!drag.on) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; target = limit(target + dx * 1.2 - dy * 1.2); });
+WIN.addEventListener('pointerup', () => { drag.on = false; });
+addEventListener('keydown', e => {
+  if (!ST.live) { if ((e.key === 'Enter' || e.key === ' ') && !$('#begin').disabled) { e.preventDefault(); $('#begin').click(); } return; }
+  const step = WIN.clientWidth * .45;
+  if (['ArrowLeft', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); setAuto(false); if (!ordered && target >= limit(1e9) - 2 && gateX < Infinity) order(); else target = limit(target + step); }
+  else if (['ArrowRight', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); setAuto(false); target = limit(target - step); }
+  else if (e.key === 'Escape' && EMBED) goHome('c3');
+});
+function setAuto(v) { auto = v; const b = $('#auto'); b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? '❚❚ 止める' : '▶ 自動で巻く'; }
+$('#auto').addEventListener('click', () => setAuto(!auto));
+$('#track').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); target = limit((1 - (e.clientX - r.left) / r.width) * maxPos); });
+$('#mute').addEventListener('click', () => { AU.setMute(!AU.muted); $('#mute').classList.toggle('off', AU.muted); });
+$('#home').addEventListener('click', () => goHome(maxPos && pos > maxPos * .9 ? 'c4' : 'c3'));
+addEventListener('message', e => { if (e.data && e.data.type === 'okehazama' && e.data.action === 'mute') { AU.setMute(!!e.data.v); $('#mute').classList.toggle('off', AU.muted); } });
+addEventListener('resize', () => { sizeScroll(); if (ST.built) { const k = maxPos ? pos / maxPos : 0; layout(); pos = target = k * maxPos; } });
+
+/* ---------- 毎フレーム ---------- */
+const ST = { live: false, built: false };
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (OPEN.on) { OPEN.t += dt / OPEN.dur; placeOpen(clamp(OPEN.t, 0, 1)); if (OPEN.t >= 1) { OPEN.on = false; SCR.style.setProperty('--lx', '0px'); SCR.style.setProperty('--rx', '0px'); layout(); } }
+  if (ST.built) update(dt);
+  AU.tick();
+}
+
+/* ---------- 支度 ---------- */
+const SRCS = ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09', 's10', 's11'];
+async function boot() {
+  sizeScroll();
+  const name = $('#progName'), pct = $('#progPct'), bar = $('#progBar i');
+  let done = 0; const total = SRCS.length + 2;
+  const tick = () => { done++; const p = Math.round(done / total * 100); bar.style.width = p + '%'; pct.textContent = p + '%'; };
+  await Promise.race([Promise.all([document.fonts.load('700 40px "Zen Old Mincho"'), document.fonts.load('40px "Yuji Boku"')]), new Promise(r => setTimeout(r, 3000))]); tick();
+  name.textContent = '絵を広げています';
+  await Promise.all(SRCS.map(s => new Promise(res => { const im = new Image(); im.onload = () => { IMG[s] = { url: im.src, w: im.naturalWidth, h: im.naturalHeight }; tick(); res(); }; im.onerror = () => { IMG[s] = { url: '', w: 3, h: 2 }; tick(); res(); }; im.src = (window.EMAKI_IMG && window.EMAKI_IMG[s]) || `assets/scenes/${s}.jpg`; })));
+  IMG.map = { url: drawMap(), w: MW, h: MH }; KUMO = [kumoImg(520, 140, 11), kumoImg(600, 150, 23), kumoImg(480, 130, 37), kumoImg(560, 140, 41)]; tick();
+  name.textContent = '支度ができた'; $('#begin').disabled = false;
+  if (EMBED) $('#home').classList.add('on');
+  $('#begin').addEventListener('click', () => {
+    if (ST.live) return; AU.init(); ST.live = true; AU.tsuzumi();
+    $('#loader').classList.add('gone'); setTimeout(() => { $('#loader').hidden = true; }, 1000);
+    placeOpen(0); SCR.classList.remove('closed'); OPEN.on = true; OPEN.t = -.15;
+    build(); ST.built = true;
+    setTimeout(() => document.body.classList.add('live'), 900);
+  });
+  requestAnimationFrame(frame);
+  window.__emaki = { STORY, get pos() { return pos; }, set target(v) { target = limit(v); }, get maxPos() { return maxPos; }, order, layout, jump(i) { const it = STORY[i]; pos = target = limit(it.r + it.w / 2 - WIN.clientWidth / 2); } };
+}
+boot();
+
+</script>
+</body>
+</html>
